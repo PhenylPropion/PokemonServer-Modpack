@@ -33,12 +33,143 @@ def fetch_json(url: str) -> dict:
         return json.loads(r.read().decode("utf-8"))
 
 
-def download_file(url: str, dest: Path) -> None:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def download_file(url: str, dest: Path, retries: int = 3) -> None:
     tmp = dest.with_suffix(dest.suffix + ".downloading")
-    with urllib.request.urlopen(req, timeout=60) as r, tmp.open("wb") as out:
-        shutil.copyfileobj(r, out)
-    os.replace(tmp, dest)
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=60) as r, tmp.open("wb") as out:
+                shutil.copyfileobj(r, out)
+            os.replace(tmp, dest)
+            return
+        except Exception as ex:
+            last_err = ex
+            tmp.unlink(missing_ok=True)
+            if attempt < retries:
+                time.sleep(1.5 * attempt)
+    raise last_err
+
+
+BUILTIN_MOD_IDS = {"minecraft", "neoforge", "forge", "javafml", "fml", "lowcodefml"}
+
+
+def _parse_mods_toml_text(txt: str):
+    provided = set()
+    required = set()
+    is_client_only = False
+    if re.search(r'displayTest\s*=\s*"(IGNORE_ALL_VERSION|NONE)"', txt):
+        is_client_only = True
+    sides = set(m.upper() for m in re.findall(r'side\s*=\s*"(CLIENT|SERVER|BOTH)"', txt, re.I))
+    if sides == {"CLIENT"}:
+        is_client_only = True
+
+    section = ""
+    cur = {}
+
+    def flush(sec, kv):
+        if not sec:
+            return
+        mid = kv.get("modId", "").lower()
+        if sec == "mods" and mid:
+            provided.add(mid)
+        elif sec.startswith("dependencies.") and mid and mid not in BUILTIN_MOD_IDS:
+            dep_type = kv.get("type", "").lower()
+            mandatory = kv.get("mandatory", "").lower()
+            side = kv.get("side", "BOTH").upper()
+            is_req = (dep_type == "required") or (not dep_type and mandatory == "true")
+            if is_req and side != "SERVER":
+                required.add(mid)
+
+    for raw_line in txt.splitlines():
+        line = re.sub(r"#.*$", "", raw_line).strip()
+        if not line:
+            continue
+        msec = re.match(r"^\[\[([^\]]+)\]\]$", line)
+        if msec:
+            flush(section, cur)
+            section = msec.group(1).strip().replace('"', "").replace("'", "")
+            cur = {}
+            continue
+        mkv = re.match(r'^([A-Za-z0-9_]+)\s*=\s*(.+)$', line)
+        if mkv and section:
+            val = mkv.group(2).strip().strip('"').strip("'")
+            cur[mkv.group(1)] = val
+    flush(section, cur)
+    return provided, required, is_client_only
+
+
+def parse_mod_metadata(jar_path: Path):
+    """Return (provided_mod_ids: set[str], required_deps: set[str], is_client_only: bool)."""
+    import io
+    provided = set()
+    required = set()
+    is_client_only = False
+    try:
+        with zipfile.ZipFile(jar_path, "r") as z:
+            names = set(z.namelist())
+            for entry_name in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
+                if entry_name in names:
+                    txt = z.read(entry_name).decode("utf-8", errors="ignore")
+                    p, r, c = _parse_mods_toml_text(txt)
+                    provided |= p
+                    required |= r
+                    is_client_only = is_client_only or c
+                    break
+
+            # Jar-in-Jar embedded mods count as provided (read nested toml for exact modIds)
+            if "META-INF/jarjar/metadata.json" in names:
+                try:
+                    jj = json.loads(z.read("META-INF/jarjar/metadata.json").decode("utf-8", errors="ignore"))
+                    for jar_entry in jj.get("jars") or []:
+                        ident = jar_entry.get("identifier") or {}
+                        artifact = (ident.get("artifact") or "").lower()
+                        if artifact:
+                            provided.add(artifact)
+                            provided.add(artifact.replace("-", "_"))
+                        nested_path = jar_entry.get("path")
+                        if nested_path and nested_path in names:
+                            try:
+                                with zipfile.ZipFile(io.BytesIO(z.read(nested_path)), "r") as nz:
+                                    nnames = set(nz.namelist())
+                                    for nen in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
+                                        if nen in nnames:
+                                            ntxt = nz.read(nen).decode("utf-8", errors="ignore")
+                                            np, _, _ = _parse_mods_toml_text(ntxt)
+                                            provided |= np
+                                            break
+                            except Exception:
+                                pass
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return provided, required, is_client_only
+
+
+def collect_required_closure(seed_jars, meta_cache, jar_by_modid):
+    """Return set of extra jar Paths needed transitively by seed_jars."""
+    needed_jars = set()
+    visited_mods = set()
+    queue = []
+    for p in seed_jars:
+        if p not in meta_cache:
+            meta_cache[p] = parse_mod_metadata(p)
+        for dep in meta_cache[p][1]:
+            if dep not in visited_mods:
+                visited_mods.add(dep)
+                queue.append(dep)
+    while queue:
+        dep = queue.pop()
+        for provider in jar_by_modid.get(dep, ()):
+            if provider in seed_jars or provider in needed_jars:
+                continue
+            needed_jars.add(provider)
+            for next_dep in meta_cache[provider][1]:
+                if next_dep not in visited_mods:
+                    visited_mods.add(next_dep)
+                    queue.append(next_dep)
+    return needed_jars
 
 
 def detect_instances():
@@ -124,13 +255,14 @@ def sync_group(entries, inst_dir: Path, rel_folder: str, prev_map: dict, backup_
     existing_hashes = {p.name.lower(): sha1_file(p) for p in existing_files}
 
     downloaded = skipped = failed = 0
+    failed_files = []
     for e in entries:
         fn = e["filename"]
         dest = folder / fn
         expected_sha1 = (e.get("sha1") or "").lower()
-        new_map[fn] = e.get("key", "")
 
         if fn.lower() in existing_hashes and existing_hashes[fn.lower()] == expected_sha1:
+            new_map[fn] = e.get("key", "")
             skipped += 1
             continue
 
@@ -145,6 +277,7 @@ def sync_group(entries, inst_dir: Path, rel_folder: str, prev_map: dict, backup_
 
         if dry_run:
             print(f"  [DryRun/DL] {rel_folder}/{fn}")
+            new_map[fn] = e.get("key", "")
             downloaded += 1
             continue
 
@@ -152,6 +285,7 @@ def sync_group(entries, inst_dir: Path, rel_folder: str, prev_map: dict, backup_
         if not url:
             print(f"  [スキップ]  {fn}: URL未登録")
             failed += 1
+            failed_files.append(f"{rel_folder}/{fn}")
             continue
 
         print(f"  [DL] {rel_folder}/{fn} ...")
@@ -161,14 +295,17 @@ def sync_group(entries, inst_dir: Path, rel_folder: str, prev_map: dict, backup_
                 dest.unlink(missing_ok=True)
                 print(f"  [失敗] {fn}: SHA1不一致")
                 failed += 1
+                failed_files.append(f"{rel_folder}/{fn}")
                 continue
+            new_map[fn] = e.get("key", "")
             downloaded += 1
         except Exception as ex:
             print(f"  [失敗] {fn}: {ex}")
             failed += 1
+            failed_files.append(f"{rel_folder}/{fn}")
 
     print(f"  => {rel_folder}: 最新済み {skipped} / 取得 {downloaded} / 旧版退避 {removed} / 失敗 {failed}")
-    return new_map
+    return new_map, failed_files
 
 
 def post_json(url: str, payload: dict) -> dict:
@@ -302,18 +439,52 @@ def main():
     backup_root = inst_dir / "backup" / ("sync_removed_" + time.strftime("%Y%m%d_%H%M%S"))
 
     print("\n--- MOD 同期 ---")
-    new_mods = sync_group(manifest["mods"], inst_dir, "mods", prev_state.get("mods", {}), backup_root, args.dry_run)
+    new_mods, failed_mods = sync_group(manifest["mods"], inst_dir, "mods", prev_state.get("mods", {}), backup_root, args.dry_run)
+    all_failed = list(failed_mods)
 
-    # Check any extra unmanaged .jar files left in mods/ (keep client-only, quarantine server+client mods!)
+    # Check any extra unmanaged .jar files left in mods/ (keep client-only AND their library deps!)
     mods_dir = inst_dir / "mods"
     if mods_dir.is_dir():
         desired_lower = {e["filename"].lower() for e in manifest["mods"]}
-        extra_jars = sorted(p for p in mods_dir.glob("*.jar") if p.name.lower() not in desired_lower)
+        all_jars = sorted(mods_dir.glob("*.jar"))
+        extra_jars = [p for p in all_jars if p.name.lower() not in desired_lower]
         if extra_jars:
             print(f"\n--- 追加MODチェック ({len(extra_jars)} 個のサーバー外MODを検査中) ---")
             client_ok, server_req, unknown = classify_extra_mods(
                 extra_jars, manifest.get("client_allowed_patterns") or []
             )
+
+            # Build mod metadata index so library dependencies of kept mods are never quarantined!
+            meta_cache = {}
+            jar_by_modid = {}
+            for p in all_jars:
+                meta = parse_mod_metadata(p)
+                meta_cache[p] = meta
+                for mid in meta[0]:
+                    jar_by_modid.setdefault(mid, []).append(p)
+
+            seed_jars = {p for p in all_jars if p.name.lower() in desired_lower} | {p for p, _ in client_ok}
+            needed_extra = collect_required_closure(seed_jars, meta_cache, jar_by_modid)
+            if needed_extra:
+                kept_paths = {p for p, _ in client_ok}
+                new_server_req = []
+                for p, reason in server_req:
+                    if p in needed_extra:
+                        client_ok.append((p, "依存ライブラリとして自動維持"))
+                        kept_paths.add(p)
+                    else:
+                        new_server_req.append((p, reason))
+                server_req = new_server_req
+
+                new_unknown = []
+                for p, reason in unknown:
+                    if p in needed_extra:
+                        client_ok.append((p, "依存ライブラリとして自動維持"))
+                        kept_paths.add(p)
+                    else:
+                        new_unknown.append((p, reason))
+                unknown = new_unknown
+
             for p, reason in client_ok:
                 print(f"  [そのまま維持] {p.name} ({reason})")
             for p, reason in server_req:
@@ -342,9 +513,10 @@ def main():
     new_rps = {}
     if manifest.get("resourcepacks"):
         print("\n--- ResourcePack 同期 ---")
-        new_rps = sync_group(
+        new_rps, failed_rps = sync_group(
             manifest["resourcepacks"], inst_dir, "resourcepacks", prev_state.get("resourcepacks", {}), backup_root, args.dry_run
         )
+        all_failed.extend(failed_rps)
 
     new_cfg_sha1 = prev_state.get("config_bundle_sha1", "")
     cb = manifest.get("config_bundle")
@@ -381,6 +553,50 @@ def main():
                 tmp_zip.unlink(missing_ok=True)
                 print(f"  [失敗/Config] {ex}")
 
+    # Final dependency verification (restore from current run's backup if accidentally removed)
+    missing_deps = []
+    if mods_dir.is_dir() and not args.dry_run:
+        present_jars = sorted(mods_dir.glob("*.jar"))
+        provided_all = set()
+        req_map = {}
+        for p in present_jars:
+            prov, req, _ = parse_mod_metadata(p)
+            provided_all |= prov
+            if req:
+                req_map[p.name] = req
+
+        # Build backup lookup from this run only
+        backup_jars = {}
+        if backup_root.is_dir():
+            for bp in backup_root.rglob("*.jar"):
+                bprov, _, _ = parse_mod_metadata(bp)
+                for mid in bprov:
+                    backup_jars.setdefault(mid, bp)
+
+        restored_any = False
+        changed = True
+        while changed:
+            changed = False
+            for src_name, reqs in list(req_map.items()):
+                for dep in reqs:
+                    if dep not in provided_all and dep in backup_jars:
+                        bp = backup_jars.pop(dep)
+                        dest = mods_dir / bp.name
+                        if not dest.exists():
+                            shutil.move(str(bp), str(dest))
+                            print(f"  [依存自動復元] {dest.name} (要求元: {src_name} -> {dep})")
+                            bprov, breq, _ = parse_mod_metadata(dest)
+                            provided_all |= bprov
+                            if breq:
+                                req_map[dest.name] = breq
+                            restored_any = True
+                            changed = True
+
+        for src_name, reqs in sorted(req_map.items()):
+            for dep in sorted(reqs):
+                if dep not in provided_all:
+                    missing_deps.append((src_name, dep))
+
     if not args.dry_run:
         state_path.write_text(
             json.dumps(
@@ -397,7 +613,19 @@ def main():
         )
 
     print("\n========================================================")
-    print("  同期完了！Minecraft を起動してサーバーへ接続できます！")
+    if all_failed or missing_deps:
+        print("  [警告] 同期は完了しましたが、未解決の問題があります！")
+        if all_failed:
+            print(f"  - ダウンロード失敗 ({len(all_failed)} 件): 次回再実行で自動リトライします")
+            for f in all_failed:
+                print(f"      * {f}")
+        if missing_deps:
+            print(f"  - 不足している依存MOD ({len(missing_deps)} 件):")
+            for src_name, dep in missing_deps:
+                print(f"      * {src_name} が '{dep}' を要求しています")
+        print("  -> これらを解決してから Minecraft を起動してください。")
+    else:
+        print("  同期完了！Minecraft を起動してサーバーへ接続できます！")
     print("========================================================")
 
 

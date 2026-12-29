@@ -126,6 +126,132 @@ function Backup-OldFile($filePath, $subDir) {
     Move-Item -LiteralPath $filePath -Destination (Join-Path $destDir (Split-Path $filePath -Leaf)) -Force
 }
 
+$BuiltinModIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+foreach ($id in @("minecraft", "neoforge", "forge", "javafml", "fml", "lowcodefml")) { [void]$BuiltinModIds.Add($id) }
+
+function Get-ModMetadata([string]$jarPath) {
+    $provided = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $required = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $isClientOnly = $false
+
+    $parseToml = {
+        param([string]$txt, [switch]$ProvidedOnly)
+        if (-not $ProvidedOnly) {
+            if ($txt -match 'displayTest\s*=\s*"(IGNORE_ALL_VERSION|NONE)"') {
+                $script:_tmpClientOnly = $true
+            } else {
+                $sideMatches = [regex]::Matches($txt, 'side\s*=\s*"(CLIENT|SERVER|BOTH)"', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+                $sides = @($sideMatches | ForEach-Object { $_.Groups[1].Value.ToUpper() } | Select-Object -Unique)
+                if ($sides.Count -eq 1 -and $sides[0] -eq "CLIENT") { $script:_tmpClientOnly = $true }
+            }
+        }
+        $section = ""
+        $cur = @{}
+        $flush = {
+            param($sec, $kv)
+            if ([string]::IsNullOrEmpty($sec)) { return }
+            $mid = if ($kv.ContainsKey("modId")) { $kv["modId"].ToLower() } else { "" }
+            if ($sec -eq "mods" -and $mid) {
+                [void]$provided.Add($mid)
+            } elseif (-not $ProvidedOnly -and $sec.StartsWith("dependencies.") -and $mid -and -not $BuiltinModIds.Contains($mid)) {
+                $depType = if ($kv.ContainsKey("type")) { $kv["type"].ToLower() } else { "" }
+                $mandatory = if ($kv.ContainsKey("mandatory")) { $kv["mandatory"].ToLower() } else { "" }
+                $side = if ($kv.ContainsKey("side")) { $kv["side"].ToUpper() } else { "BOTH" }
+                $isReq = ($depType -eq "required") -or ([string]::IsNullOrEmpty($depType) -and $mandatory -eq "true")
+                if ($isReq -and $side -ne "SERVER") {
+                    [void]$required.Add($mid)
+                }
+            }
+        }
+        foreach ($rawLine in ($txt -split "`r?`n")) {
+            $line = ($rawLine -replace '#.*$', '').Trim()
+            if (-not $line) { continue }
+            if ($line -match '^\[\[([^\]]+)\]\]$') {
+                & $flush $section $cur
+                $section = $Matches[1].Trim().Replace('"', '').Replace("'", "")
+                $cur = @{}
+                continue
+            }
+            if ($section -and $line -match '^([A-Za-z0-9_]+)\s*=\s*(.+)$') {
+                $k = $Matches[1]
+                $v = $Matches[2].Trim().Trim('"').Trim("'")
+                $cur[$k] = $v
+            }
+        }
+        & $flush $section $cur
+    }
+
+    $script:_tmpClientOnly = $false
+    try {
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($jarPath)
+        $entry = $zip.GetEntry("META-INF/neoforge.mods.toml")
+        if (-not $entry) { $entry = $zip.GetEntry("META-INF/mods.toml") }
+        if ($entry) {
+            $sr = New-Object System.IO.StreamReader($entry.Open())
+            $txt = $sr.ReadToEnd(); $sr.Close()
+            & $parseToml $txt
+        }
+        $jjEntry = $zip.GetEntry("META-INF/jarjar/metadata.json")
+        if ($jjEntry) {
+            try {
+                $sr = New-Object System.IO.StreamReader($jjEntry.Open())
+                $jj = $sr.ReadToEnd() | ConvertFrom-Json; $sr.Close()
+                foreach ($j in @($jj.jars)) {
+                    if ($j.identifier -and $j.identifier.artifact) {
+                        $art = $j.identifier.artifact.ToLower()
+                        [void]$provided.Add($art)
+                        [void]$provided.Add($art.Replace("-", "_"))
+                    }
+                    if ($j.path) {
+                        $nestedEntry = $zip.GetEntry($j.path)
+                        if ($nestedEntry) {
+                            try {
+                                $ms = New-Object System.IO.MemoryStream
+                                $ns = $nestedEntry.Open(); $ns.CopyTo($ms); $ns.Close()
+                                $ms.Position = 0
+                                $nzip = New-Object System.IO.Compression.ZipArchive($ms, [System.IO.Compression.ZipArchiveMode]::Read)
+                                $nt = $nzip.GetEntry("META-INF/neoforge.mods.toml")
+                                if (-not $nt) { $nt = $nzip.GetEntry("META-INF/mods.toml") }
+                                if ($nt) {
+                                    $nsr = New-Object System.IO.StreamReader($nt.Open())
+                                    $ntxt = $nsr.ReadToEnd(); $nsr.Close()
+                                    & $parseToml $ntxt -ProvidedOnly
+                                }
+                                $nzip.Dispose()
+                                $ms.Dispose()
+                            } catch {}
+                        }
+                    }
+                }
+            } catch {}
+        }
+        $zip.Dispose()
+        $isClientOnly = $script:_tmpClientOnly
+    } catch {}
+    return @{ Provided = $provided; Required = $required; IsClientOnly = $isClientOnly }
+}
+
+function Invoke-DownloadWithRetry([string]$url, [string]$tmpPath, [string]$expectedSha1) {
+    $lastErr = $null
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            Invoke-WebRequest -Uri $url -OutFile $tmpPath -Headers @{ "User-Agent" = "PokemonServer-ClientSync/1.0" } -TimeoutSec 60
+            if ($expectedSha1) {
+                $gotHash = (Get-FileHash -LiteralPath $tmpPath -Algorithm SHA1).Hash.ToLower()
+                if ($gotHash -ne $expectedSha1) {
+                    throw "ハッシュ不一致"
+                }
+            }
+            return
+        } catch {
+            $lastErr = $_
+            Remove-Item -LiteralPath $tmpPath -Force -ErrorAction SilentlyContinue
+            if ($attempt -lt 3) { Start-Sleep -Milliseconds (1500 * $attempt) }
+        }
+    }
+    throw $lastErr
+}
+
 function Sync-FileGroup($entries, $relFolder, $prevMap) {
     $dir = Join-Path $InstancePath $relFolder
     if (-not (Test-Path -LiteralPath $dir)) {
@@ -166,14 +292,15 @@ function Sync-FileGroup($entries, $relFolder, $prevMap) {
     $downloaded = 0
     $skipped = 0
     $failed = 0
+    $failedFiles = @()
 
     foreach ($e in $entries) {
         $fn = $e.filename
         $dest = Join-Path $dir $fn
         $expectedSha1 = ($e.sha1).ToLower()
-        $newMap[$fn] = $e.key
 
         if ($existingHashes.ContainsKey($fn.ToLower()) -and $existingHashes[$fn.ToLower()] -eq $expectedSha1) {
+            $newMap[$fn] = $e.key
             $skipped++
             continue
         }
@@ -193,6 +320,7 @@ function Sync-FileGroup($entries, $relFolder, $prevMap) {
 
         if ($DryRun) {
             Write-Host ("  [DryRun/DL] {0}/{1}" -f $relFolder, $fn) -ForegroundColor Cyan
+            $newMap[$fn] = $e.key
             $downloaded++
             continue
         }
@@ -200,36 +328,34 @@ function Sync-FileGroup($entries, $relFolder, $prevMap) {
         if ([string]::IsNullOrWhiteSpace($e.url)) {
             Write-Host ("  [スキップ]  {0}: URL未登録" -f $fn) -ForegroundColor Red
             $failed++
+            $failedFiles += "$relFolder/$fn"
             continue
         }
 
         Write-Host ("  [DL] {0}/{1} ..." -f $relFolder, $fn) -ForegroundColor Cyan
         $tmp = "$dest.downloading"
         try {
-            Invoke-WebRequest -Uri $e.url -OutFile $tmp -Headers @{ "User-Agent" = "PokemonServer-ClientSync/1.0" }
-            $gotHash = (Get-FileHash -LiteralPath $tmp -Algorithm SHA1).Hash.ToLower()
-            if ($expectedSha1 -and $gotHash -ne $expectedSha1) {
-                Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-                Write-Host ("  [失敗] {0}: ハッシュ不一致" -f $fn) -ForegroundColor Red
-                $failed++
-                continue
-            }
+            Invoke-DownloadWithRetry -url $e.url -tmpPath $tmp -expectedSha1 $expectedSha1
             Move-Item -LiteralPath $tmp -Destination $dest -Force
+            $newMap[$fn] = $e.key
             $downloaded++
         } catch {
             Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
             Write-Host ("  [失敗] {0}: {1}" -f $fn, $_.Exception.Message) -ForegroundColor Red
             $failed++
+            $failedFiles += "$relFolder/$fn"
         }
     }
 
     Write-Host ("  => {0}: 最新済み {1} / 取得 {2} / 旧版退避 {3} / 失敗 {4}" -f $relFolder, $skipped, $downloaded, $removed, $failed) -ForegroundColor Green
-    return $newMap
+    return @{ Map = $newMap; Failed = $failedFiles }
 }
 
 Write-Host ""
 Write-Host "--- MOD 同期 ---" -ForegroundColor Cyan
-$newModsMap = Sync-FileGroup $manifest.mods "mods" $PrevState.mods
+$modsResult = Sync-FileGroup $manifest.mods "mods" $PrevState.mods
+$newModsMap = $modsResult.Map
+$allFailed = @($modsResult.Failed)
 
 # サーバー外に追加されているMODの自動チェック（クライアント専用は維持、両側必須MODは自動退避）
 $modsDir = Join-Path $InstancePath "mods"
@@ -334,6 +460,68 @@ if (Test-Path -LiteralPath $modsDir) {
             }
         }
 
+        # 維持対象MOD（サーバー同期分 + クライアント専用MOD）が必須依存しているライブラリMODは絶対に退避しない
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $allJarsNow = @(Get-ChildItem -LiteralPath $modsDir -File -Filter "*.jar")
+        $metaCache = @{}
+        $jarByModId = @{}
+        foreach ($j in $allJarsNow) {
+            $m = Get-ModMetadata $j.FullName
+            $metaCache[$j.FullName] = $m
+            foreach ($mid in $m.Provided) {
+                if (-not $jarByModId.ContainsKey($mid)) { $jarByModId[$mid] = @() }
+                $jarByModId[$mid] += $j.FullName
+            }
+        }
+        $seedPaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        foreach ($j in $allJarsNow) { if ($desiredSet.Contains($j.Name)) { [void]$seedPaths.Add($j.FullName) } }
+        foreach ($c in $clientOk) { [void]$seedPaths.Add($c.File.FullName) }
+
+        $neededExtra = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $visitedMods = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $queue = New-Object System.Collections.Generic.Queue[string]
+        foreach ($sp in $seedPaths) {
+            if ($metaCache.ContainsKey($sp)) {
+                foreach ($dep in $metaCache[$sp].Required) {
+                    if ($visitedMods.Add($dep)) { $queue.Enqueue($dep) }
+                }
+            }
+        }
+        while ($queue.Count -gt 0) {
+            $dep = $queue.Dequeue()
+            if ($jarByModId.ContainsKey($dep)) {
+                foreach ($prov in $jarByModId[$dep]) {
+                    if ($seedPaths.Contains($prov) -or $neededExtra.Contains($prov)) { continue }
+                    [void]$neededExtra.Add($prov)
+                    if ($metaCache.ContainsKey($prov)) {
+                        foreach ($nd in $metaCache[$prov].Required) {
+                            if ($visitedMods.Add($nd)) { $queue.Enqueue($nd) }
+                        }
+                    }
+                }
+            }
+        }
+        if ($neededExtra.Count -gt 0) {
+            $newServerReq = @()
+            foreach ($s in $serverReq) {
+                if ($neededExtra.Contains($s.File.FullName)) {
+                    $clientOk += @{ File = $s.File; Reason = "依存ライブラリとして自動維持" }
+                } else {
+                    $newServerReq += $s
+                }
+            }
+            $serverReq = $newServerReq
+            $newUnknown = @()
+            foreach ($u in $unknown) {
+                if ($neededExtra.Contains($u.File.FullName)) {
+                    $clientOk += @{ File = $u.File; Reason = "依存ライブラリとして自動維持" }
+                } else {
+                    $newUnknown += $u
+                }
+            }
+            $unknown = $newUnknown
+        }
+
         foreach ($c in $clientOk) {
             Write-Host ("  [そのまま維持] {0} ({1})" -f $c.File.Name, $c.Reason) -ForegroundColor Green
         }
@@ -364,7 +552,9 @@ $newRpMap = @{}
 if ($manifest.resourcepacks.Count -gt 0) {
     Write-Host ""
     Write-Host "--- ResourcePack 同期 ---" -ForegroundColor Cyan
-    $newRpMap = Sync-FileGroup $manifest.resourcepacks "resourcepacks" $PrevState.resourcepacks
+    $rpResult = Sync-FileGroup $manifest.resourcepacks "resourcepacks" $PrevState.resourcepacks
+    $newRpMap = $rpResult.Map
+    $allFailed += @($rpResult.Failed)
 }
 
 $newConfigBundleSha1 = $PrevState.config_bundle_sha1
@@ -409,6 +599,61 @@ if ($manifest.config_bundle -and $manifest.config_bundle.sha1) {
     }
 }
 
+# 最終依存関係チェック（今回の退避フォルダにあれば自動復元）
+$missingDeps = @()
+if ((Test-Path -LiteralPath $modsDir) -and (-not $DryRun)) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $presentJars = @(Get-ChildItem -LiteralPath $modsDir -File -Filter "*.jar")
+    $providedAll = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $reqMap = @{}
+    foreach ($pj in $presentJars) {
+        $pm = Get-ModMetadata $pj.FullName
+        foreach ($mid in $pm.Provided) { [void]$providedAll.Add($mid) }
+        if ($pm.Required.Count -gt 0) { $reqMap[$pj.Name] = @($pm.Required) }
+    }
+
+    $backupByModId = @{}
+    if (Test-Path -LiteralPath $BackupRoot) {
+        Get-ChildItem -LiteralPath $BackupRoot -Recurse -File -Filter "*.jar" | ForEach-Object {
+            $bm = Get-ModMetadata $_.FullName
+            foreach ($mid in $bm.Provided) {
+                if (-not $backupByModId.ContainsKey($mid)) { $backupByModId[$mid] = $_.FullName }
+            }
+        }
+    }
+
+    $changed = $true
+    while ($changed) {
+        $changed = $false
+        foreach ($srcName in @($reqMap.Keys)) {
+            foreach ($dep in @($reqMap[$srcName])) {
+                if (-not $providedAll.Contains($dep) -and $backupByModId.ContainsKey($dep)) {
+                    $bp = $backupByModId[$dep]
+                    $backupByModId.Remove($dep)
+                    $leaf = Split-Path $bp -Leaf
+                    $dest = Join-Path $modsDir $leaf
+                    if ((Test-Path -LiteralPath $bp) -and -not (Test-Path -LiteralPath $dest)) {
+                        Move-Item -LiteralPath $bp -Destination $dest -Force
+                        Write-Host ("  [依存自動復元] {0} (要求元: {1} -> {2})" -f $leaf, $srcName, $dep) -ForegroundColor Green
+                        $bm = Get-ModMetadata $dest
+                        foreach ($mid in $bm.Provided) { [void]$providedAll.Add($mid) }
+                        if ($bm.Required.Count -gt 0) { $reqMap[$leaf] = @($bm.Required) }
+                        $changed = $true
+                    }
+                }
+            }
+        }
+    }
+
+    foreach ($srcName in ($reqMap.Keys | Sort-Object)) {
+        foreach ($dep in ($reqMap[$srcName] | Sort-Object)) {
+            if (-not $providedAll.Contains($dep)) {
+                $missingDeps += "$srcName -> $dep"
+            }
+        }
+    }
+}
+
 if (-not $DryRun) {
     $newState = @{
         updated_at         = $manifest.updated_at
@@ -420,6 +665,21 @@ if (-not $DryRun) {
 }
 
 Write-Host ""
-Write-Host "========================================================" -ForegroundColor Green
-Write-Host "  同期完了！Minecraft を起動してサーバーへ接続できます！" -ForegroundColor Green
-Write-Host "========================================================" -ForegroundColor Green
+if ($allFailed.Count -gt 0 -or $missingDeps.Count -gt 0) {
+    Write-Host "========================================================" -ForegroundColor Red
+    Write-Host "  [警告] 同期は完了しましたが、未解決の問題があります！" -ForegroundColor Red
+    if ($allFailed.Count -gt 0) {
+        Write-Host ("  - ダウンロード失敗 ({0} 件): 次回再実行で自動リトライします" -f $allFailed.Count) -ForegroundColor Yellow
+        foreach ($f in $allFailed) { Write-Host ("      * {0}" -f $f) -ForegroundColor Yellow }
+    }
+    if ($missingDeps.Count -gt 0) {
+        Write-Host ("  - 不足している依存MOD ({0} 件):" -f $missingDeps.Count) -ForegroundColor Yellow
+        foreach ($md in $missingDeps) { Write-Host ("      * {0}" -f $md) -ForegroundColor Yellow }
+    }
+    Write-Host "  -> これらを解決してから Minecraft を起動してください。" -ForegroundColor Red
+    Write-Host "========================================================" -ForegroundColor Red
+} else {
+    Write-Host "========================================================" -ForegroundColor Green
+    Write-Host "  同期完了！Minecraft を起動してサーバーへ接続できます！" -ForegroundColor Green
+    Write-Host "========================================================" -ForegroundColor Green
+}

@@ -4,7 +4,7 @@
   "minecraft_version": "1.21.1",
   "mod_loader": "neoforge",
   "neoforge_version": "21.1.269",
-  "updated_at": "2026-12-29 17:57:36 JST",
+  "updated_at": "2026-12-29 18:03:17 JST",
   "client_allowed_patterns": [
     "*sodium*",
     "*embeddium*",
