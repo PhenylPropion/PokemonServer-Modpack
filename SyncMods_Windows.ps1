@@ -2,12 +2,20 @@
     [string]$RawBaseUrl = "https://raw.githubusercontent.com/PhenylPropion/PokemonServer-Modpack/season2",
     [string]$InstancePath = "",
     [switch]$DryRun,
-    [switch]$ExportClientMods
+    [switch]$ExportClientMods,
+    [ValidateSet("auto", "low", "high")]
+    [string]$PerfProfile = "auto",
+    [switch]$SkipOptimize
 )
 
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+function Write-Utf8NoBom([string]$Path, [string]$Content) {
+    $enc = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($Path, $Content, $enc)
+}
 
 Write-Host "========================================================" -ForegroundColor Cyan
 Write-Host "  PokemonServer MOD環境 自動同期ツール (Windows)" -ForegroundColor Cyan
@@ -39,6 +47,18 @@ if ([string]::IsNullOrWhiteSpace($InstancePath)) {
 
 if ([string]::IsNullOrWhiteSpace($InstancePath)) {
     $candidates = @()
+    $seenCand = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $addCand = {
+        param([string]$p)
+        if (-not [string]::IsNullOrWhiteSpace($p) -and (Test-Path -LiteralPath $p)) {
+            $norm = [System.IO.Path]::GetFullPath($p).TrimEnd('\')
+            if ($seenCand.Add($norm)) {
+                $script:_candList += $norm
+            }
+        }
+    }
+    $script:_candList = @()
+
     $searchRoots = @(
         (Join-Path $env:USERPROFILE "curseforge\minecraft\Instances"),
         (Join-Path $env:APPDATA "PrismLauncher\instances"),
@@ -49,13 +69,34 @@ if ([string]::IsNullOrWhiteSpace($InstancePath)) {
             Get-ChildItem -LiteralPath $root -Directory | ForEach-Object {
                 $mcSub = Join-Path $_.FullName ".minecraft"
                 if (Test-Path -LiteralPath $mcSub) {
-                    $candidates += $mcSub
+                    & $addCand $mcSub
                 } else {
-                    $candidates += $_.FullName
+                    & $addCand $_.FullName
                 }
             }
         }
     }
+
+    # 公式 Minecraft ランチャーの検出 (.minecraft および launcher_profiles.json の gameDir)
+    $officialMcDir = Join-Path $env:APPDATA ".minecraft"
+    if (Test-Path -LiteralPath $officialMcDir) {
+        $officialProfilesPath = Join-Path $officialMcDir "launcher_profiles.json"
+        if (Test-Path -LiteralPath $officialProfilesPath) {
+            try {
+                $lpObj = Get-Content -LiteralPath $officialProfilesPath -Raw -Encoding UTF8 | ConvertFrom-Json
+                if ($lpObj.profiles) {
+                    foreach ($prop in $lpObj.profiles.PSObject.Properties) {
+                        $gd = $prop.Value.gameDir
+                        if (-not [string]::IsNullOrWhiteSpace($gd) -and (Test-Path -LiteralPath $gd)) {
+                            & $addCand $gd
+                        }
+                    }
+                }
+            } catch {}
+        }
+        & $addCand $officialMcDir
+    }
+    $candidates = @($script:_candList)
 
     Write-Host ""
     Write-Host "同期先の Minecraft インスタンスフォルダを選んでください:" -ForegroundColor Yellow
@@ -697,6 +738,517 @@ if ($manifest.config_bundle -and $manifest.config_bundle.sha1) {
             Write-Host ("  [失敗/Config] {0}" -f $_.Exception.Message) -ForegroundColor Red
         }
     }
+}
+
+function Repair-MythsAndLegendsConfig([string]$InstPath) {
+    $malPath = Join-Path $InstPath "config\mythsandlegends\config.toml"
+    if (-not (Test-Path -LiteralPath $malPath)) { return }
+    try {
+        $raw = [System.IO.File]::ReadAllText($malPath, [System.Text.Encoding]::UTF8)
+        $lines = $raw -split "\r?\n"
+        $filtered = @()
+        $removedCount = 0
+        foreach ($line in $lines) {
+            if ($line -match '^\s*"minecraft:zygarde_(cell|core)_(min|max)_count"\s*=') {
+                $removedCount++
+            } else {
+                $filtered += $line
+            }
+        }
+        if ($removedCount -gt 0) {
+            if ($DryRun) {
+                Write-Host ("  [DryRun/自動修復] config/mythsandlegends/config.toml から不正な zygarde_* 行を {0} 件除去予定" -f $removedCount) -ForegroundColor Yellow
+            } else {
+                $newline = if ($raw -match "\r\n") { "`r`n" } else { "`n" }
+                $fixed = ($filtered -join $newline).TrimEnd() + $newline
+                Write-Utf8NoBom $malPath $fixed
+                Write-Host ("  [自動修復] config/mythsandlegends/config.toml から不正な zygarde_* 行を {0} 件除去しました" -f $removedCount) -ForegroundColor Green
+            }
+        }
+    } catch {
+        Write-Host ("  [警告/自動修復] mythsandlegends/config.toml の修復に失敗しました: {0}" -f $_.Exception.Message) -ForegroundColor Yellow
+    }
+}
+
+function Get-PcHardwareInfo {
+    $ramGb = 16.0
+    try {
+        $cs = Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop
+        if ($cs -and $cs.TotalPhysicalMemory -gt 0) {
+            $ramGb = [Math]::Round($cs.TotalPhysicalMemory / 1GB, 1)
+        }
+    } catch {}
+    $cpuThreads = 8
+    try {
+        $cpuThreads = [Math]::Max(1, [Environment]::ProcessorCount)
+    } catch {}
+    return @{ RamGb = $ramGb; CpuThreads = $cpuThreads }
+}
+
+function Update-RegexConfigFile([string]$FilePath, [string]$Label, [array]$Rules) {
+    if (-not (Test-Path -LiteralPath $FilePath)) { return }
+    try {
+        $raw = [System.IO.File]::ReadAllText($FilePath, [System.Text.Encoding]::UTF8)
+        $updated = $raw
+        $changes = @()
+        foreach ($r in $Rules) {
+            $m = [regex]::Match($updated, $r.Pattern)
+            if ($m.Success) {
+                $newText = & $r.Transform $updated $m
+                if ($newText -ne $updated) {
+                    $updated = $newText
+                    $changes += $r.Note
+                }
+            }
+        }
+        if ($changes.Count -gt 0) {
+            $noteStr = $changes -join ", "
+            if ($DryRun) {
+                Write-Host ("  [DryRun/最適化] {0}: {1}" -f $Label, $noteStr) -ForegroundColor Cyan
+            } else {
+                Write-Utf8NoBom $FilePath $updated
+                Write-Host ("  [最適化] {0}: {1}" -f $Label, $noteStr) -ForegroundColor Green
+            }
+        } else {
+            Write-Host ("  [最適化済み] {0}" -f $Label) -ForegroundColor Gray
+        }
+    } catch {
+        Write-Host ("  [警告/最適化] {0} の更新に失敗: {1}" -f $Label, $_.Exception.Message) -ForegroundColor Yellow
+    }
+}
+
+function Invoke-ClientPerfOptimization([string]$InstPath, [string]$ProfileArg, $HwInfo) {
+    Write-Host ""
+    Write-Host "--- クライアント性能最適化 (RAM自動判定) ---" -ForegroundColor Cyan
+    $ramGb = [double]$HwInfo.RamGb
+    $cpuThreads = [int]$HwInfo.CpuThreads
+
+    $resolved = $ProfileArg
+    if ($resolved -eq "auto") {
+        if ($ramGb -le 18.0) { $resolved = "low" } else { $resolved = "high" }
+    }
+    $profileLabel = if ($resolved -eq "low") { "軽量モード (RAM 16GB以下向け)" } else { "標準/高画質モード (RAM 24GB以上向け)" }
+    Write-Host ("  検出環境: RAM {0:N1} GB / CPU {1} スレッド -> {2}" -f $ramGb, $cpuThreads, $profileLabel) -ForegroundColor Gray
+
+    # 共通メモリ圧縮・重複削減 (low / high 両方)
+    Update-RegexConfigFile (Join-Path $InstPath "config\ferritecore-mixin.toml") "config/ferritecore-mixin.toml" @(
+        @{
+            Pattern   = '(?m)^compactFastMap\s*=\s*false\b'
+            Note      = 'compactFastMap=true'
+            Transform = { param($txt, $m) [regex]::Replace($txt, '(?m)^compactFastMap\s*=\s*false\b', 'compactFastMap = true') }
+        }
+    )
+
+    Update-RegexConfigFile (Join-Path $InstPath "config\alltheleaks.json") "config/alltheleaks.json" @(
+        @{
+            Pattern   = '"ingredientDedupe"\s*:\s*false\b'
+            Note      = 'ingredientDedupe=true'
+            Transform = { param($txt, $m) [regex]::Replace($txt, '"ingredientDedupe"\s*:\s*false\b', '"ingredientDedupe": true') }
+        }
+    )
+
+    Update-RegexConfigFile (Join-Path $InstPath "config\cobbledex-rei-emi-jei.json") "config/cobbledex-rei-emi-jei.json" @(
+        @{
+            Pattern   = '"registerFormEntries"\s*:\s*true\b'
+            Note      = 'registerFormEntries=false'
+            Transform = { param($txt, $m) [regex]::Replace($txt, '"registerFormEntries"\s*:\s*true\b', '"registerFormEntries": false') }
+        }
+    )
+
+    Update-RegexConfigFile (Join-Path $InstPath "config\sodium-options.json") "config/sodium-options.json" @(
+        @{
+            Pattern   = '"cpu_render_ahead_limit"\s*:\s*(\d+)'
+            Note      = 'cpu_render_ahead_limit=2'
+            Transform = {
+                param($txt, $m)
+                $curVal = [int]$m.Groups[1].Value
+                if ($curVal -gt 2) {
+                    return [regex]::Replace($txt, '"cpu_render_ahead_limit"\s*:\s*\d+', '"cpu_render_ahead_limit": 2', 1)
+                }
+                return $txt
+            }
+        }
+    )
+
+    if ($resolved -eq "low") {
+        # 軽量モード: MTR 3Dレールオフ / テクスチャ解像度1 / 影無効 + DH 無効化
+        Update-RegexConfigFile (Join-Path $InstPath "config\mtr.json") "config/mtr.json" @(
+            @{
+                Pattern   = '"disableShadowsForShaders"\s*:\s*false\b'
+                Note      = 'disableShadowsForShaders=true'
+                Transform = { param($txt, $m) [regex]::Replace($txt, '"disableShadowsForShaders"\s*:\s*false\b', '"disableShadowsForShaders": true') }
+            },
+            @{
+                Pattern   = '"defaultRail3D"\s*:\s*true\b'
+                Note      = 'defaultRail3D=false (軽量化)'
+                Transform = { param($txt, $m) [regex]::Replace($txt, '"defaultRail3D"\s*:\s*true\b', '"defaultRail3D": false') }
+            },
+            @{
+                Pattern   = '"dynamicTextureResolution"\s*:\s*(\d+)'
+                Note      = 'dynamicTextureResolution=1'
+                Transform = {
+                    param($txt, $m)
+                    if ([int]$m.Groups[1].Value -gt 1) {
+                        return [regex]::Replace($txt, '"dynamicTextureResolution"\s*:\s*\d+', '"dynamicTextureResolution": 1', 1)
+                    }
+                    return $txt
+                }
+            }
+        )
+
+        Update-RegexConfigFile (Join-Path $InstPath "config\DistantHorizons.toml") "config/DistantHorizons.toml" @(
+            @{
+                Pattern   = '(?m)^(\s*)rendererMode\s*=\s*"(?!DISABLED")[^"]+"'
+                Note      = 'rendererMode="DISABLED" (軽量化)'
+                Transform = { param($txt, $m) [regex]::Replace($txt, '(?m)^(\s*)rendererMode\s*=\s*"[^"]+"', '${1}rendererMode = "DISABLED"', 1) }
+            },
+            @{
+                Pattern   = '(?m)^(\s*)numberOfThreads\s*=\s*(\d+)'
+                Note      = 'numberOfThreads=2'
+                Transform = {
+                    param($txt, $m)
+                    if ([int]$m.Groups[2].Value -ne 2) {
+                        return [regex]::Replace($txt, '(?m)^(\s*)numberOfThreads\s*=\s*\d+', '${1}numberOfThreads = 2', 1)
+                    }
+                    return $txt
+                }
+            },
+            @{
+                Pattern   = '(?m)^(\s*)threadRunTimeRatio\s*=\s*"([^"]+)"'
+                Note      = 'threadRunTimeRatio="0.5"'
+                Transform = {
+                    param($txt, $m)
+                    if ($m.Groups[2].Value -ne '0.5') {
+                        return [regex]::Replace($txt, '(?m)^(\s*)threadRunTimeRatio\s*=\s*"[^"]+"', '${1}threadRunTimeRatio = "0.5"', 1)
+                    }
+                    return $txt
+                }
+            },
+            @{
+                Pattern   = '(?m)^(\s*)enableTexturedLods\s*=\s*true\b'
+                Note      = 'enableTexturedLods=false'
+                Transform = { param($txt, $m) [regex]::Replace($txt, '(?m)^(\s*)enableTexturedLods\s*=\s*true\b', '${1}enableTexturedLods = false', 1) }
+            },
+            @{
+                Pattern   = '(?m)^(\s*)lodChunkRenderDistanceRadius\s*=\s*(\d+)'
+                Note      = 'lodChunkRenderDistanceRadius=32'
+                Transform = {
+                    param($txt, $m)
+                    if ([int]$m.Groups[2].Value -gt 32) {
+                        return [regex]::Replace($txt, '(?m)^(\s*)lodChunkRenderDistanceRadius\s*=\s*\d+', '${1}lodChunkRenderDistanceRadius = 32', 1)
+                    }
+                    return $txt
+                }
+            }
+        )
+    } else {
+        # 標準/高画質モード: 3Dレールは維持、影二重描画のみ無効化 + DH スレッド上限のみ適正化
+        Update-RegexConfigFile (Join-Path $InstPath "config\mtr.json") "config/mtr.json" @(
+            @{
+                Pattern   = '"disableShadowsForShaders"\s*:\s*false\b'
+                Note      = 'disableShadowsForShaders=true (3Dレールは維持)'
+                Transform = { param($txt, $m) [regex]::Replace($txt, '"disableShadowsForShaders"\s*:\s*false\b', '"disableShadowsForShaders": true') }
+            }
+        )
+
+        $targetDhThreads = [Math]::Min(4, [Math]::Max(2, [int][Math]::Floor($cpuThreads / 4)))
+        Update-RegexConfigFile (Join-Path $InstPath "config\DistantHorizons.toml") "config/DistantHorizons.toml" @(
+            @{
+                Pattern   = '(?m)^(\s*)numberOfThreads\s*=\s*(\d+)'
+                Note      = ("numberOfThreads={0}" -f $targetDhThreads)
+                Transform = {
+                    param($txt, $m)
+                    if ([int]$m.Groups[2].Value -gt 4) {
+                        return [regex]::Replace($txt, '(?m)^(\s*)numberOfThreads\s*=\s*\d+', ('${1}numberOfThreads = ' + $targetDhThreads), 1)
+                    }
+                    return $txt
+                }
+            },
+            @{
+                Pattern   = '(?m)^(\s*)threadRunTimeRatio\s*=\s*"([0-9.]+)"'
+                Note      = 'threadRunTimeRatio="0.5"'
+                Transform = {
+                    param($txt, $m)
+                    $curRatio = 0.0
+                    if ([double]::TryParse($m.Groups[2].Value, [System.Globalization.NumberStyles]::Float, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$curRatio)) {
+                        if ($curRatio -gt 0.75) {
+                            return [regex]::Replace($txt, '(?m)^(\s*)threadRunTimeRatio\s*=\s*"[^"]+"', '${1}threadRunTimeRatio = "0.5"', 1)
+                        }
+                    }
+                    return $txt
+                }
+            }
+        )
+    }
+}
+
+function Parse-MemSizeToGb([string]$ArgsText, [string]$FlagName) {
+    $m = [regex]::Match($ArgsText, "(?:^|\s)-${FlagName}(\d+(?:\.\d+)?)([gGmMkK])")
+    if (-not $m.Success) { return $null }
+    $val = [double]$m.Groups[1].Value
+    $unit = $m.Groups[2].Value.ToLower()
+    if ($unit -eq "m") { return $val / 1024.0 }
+    if ($unit -eq "k") { return $val / (1024.0 * 1024.0) }
+    return $val
+}
+
+function Test-JvmArgsIssues([string]$ArgsText, $MaxMemGb, [double]$RamGb) {
+    $issues = @()
+    if ([string]::IsNullOrWhiteSpace($ArgsText)) { $ArgsText = "" }
+
+    if ($ArgsText -match '-XX:\+DisableExplicitGC\b') {
+        $issues += "危険: -XX:+DisableExplicitGC が設定されています (Distant Horizons / LWJGL のオフヒープ解放を阻害)"
+    }
+    if ($ArgsText -match '-XX:G1NewSizePercent=40\b' -or $ArgsText -match '-XX:InitiatingHeapOccupancyPercent=10\b') {
+        $issues += "不適: サーバー用 Aikar フラグが設定されています (クライアントでカクつき・スワップの原因)"
+    }
+    if ($ramGb -le 18.0 -and $ArgsText -match '-XX:\+AlwaysPreTouch\b') {
+        $issues += "注意: RAM 16GB以下で -XX:+AlwaysPreTouch が有効です (起動直後にメモリを強制確保してスワップを誘発)"
+    }
+    if ($null -ne $MaxMemGb) {
+        if ($MaxMemGb -gt ($RamGb * 0.55)) {
+            $issues += ("過剰割り当て: 最大メモリ {0:N1} GB は PC 物理 RAM ({1:N1} GB) の 55% 超です (スワップ発生の危険)" -f $MaxMemGb, $RamGb)
+        } elseif ($MaxMemGb -lt 6.0) {
+            $issues += ("不足気味: 最大メモリ {0:N1} GB は 6 GB 未満です (OOM・Full GC の危険)" -f $MaxMemGb)
+        }
+    }
+    if ($ArgsText -notmatch '-XX:\+UseZGC\b' -and $ArgsText -notmatch '-XX:G1NewSizePercent=' -and $ArgsText -notmatch '-XX:MaxGCPauseMillis=') {
+        $issues += "未調整: デフォルトの GC 設定です (定期的な GC カクつきの原因)"
+    }
+    return $issues
+}
+
+function Invoke-JvmArgsCheck([string]$InstPath, $HwInfo) {
+    Write-Host ""
+    Write-Host "--- JVM / メモリ設定診断 ---" -ForegroundColor Cyan
+    $ramGb = [double]$HwInfo.RamGb
+
+    if ($ramGb -le 12.0) {
+        $recMaxGb = 6
+        $recMinGb = 3
+        $recGcName = "G1GC チューニング (RAM 12GB以下向け)"
+        $recArgsOnly = "-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=20 -XX:G1HeapRegionSize=16M -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication"
+        $recFullArgs = "-Xmx6G -Xms3G $recArgsOnly"
+        $recCfArgs = "-Xms3G $recArgsOnly"
+    } elseif ($ramGb -le 18.0) {
+        $recMaxGb = 8
+        $recMinGb = 4
+        $recGcName = "G1GC チューニング (RAM 16GB向け)"
+        $recArgsOnly = "-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=20 -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=20 -XX:G1HeapRegionSize=16M -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication"
+        $recFullArgs = "-Xmx8G -Xms4G $recArgsOnly"
+        $recCfArgs = "-Xms4G $recArgsOnly"
+    } else {
+        $recMaxGb = 12
+        $recMinGb = 6
+        $recGcName = "Java 21 Generational ZGC (RAM 24GB以上向け)"
+        $recArgsOnly = "-XX:+UseZGC -XX:+ZGenerational -XX:SoftMaxHeapSize=10G -XX:+AlwaysPreTouch -XX:+UseStringDeduplication"
+        $recFullArgs = "-Xmx12G -Xms6G $recArgsOnly"
+        $recCfArgs = "-Xms6G $recArgsOnly"
+    }
+
+    $recMaxMb = $recMaxGb * 1024
+    $recMinMb = $recMinGb * 1024
+
+    # ランチャー種別の検出
+    $launcherType = "other"
+    $launcherLabel = "その他 / Modrinth App"
+    $cfgFilePath = $null
+    $curArgs = ""
+    $curMaxGb = $null
+    $curDisplay = "(未取得)"
+    $officialProfileKey = $null
+    $officialProfileName = $null
+
+    $cfPath = Join-Path $InstPath "minecraftinstance.json"
+    $prismParentCfg = Join-Path (Split-Path $InstPath -Parent) "instance.cfg"
+    $prismSelfCfg = Join-Path $InstPath "instance.cfg"
+    $officialMcDir = Join-Path $env:APPDATA ".minecraft"
+    $officialLpPath = Join-Path $officialMcDir "launcher_profiles.json"
+
+    $normInst = ""
+    try { $normInst = [System.IO.Path]::GetFullPath($InstPath).TrimEnd('\') } catch { $normInst = $InstPath.TrimEnd('\') }
+
+    if (Test-Path -LiteralPath $cfPath) {
+        $launcherType = "curseforge"
+        $launcherLabel = "CurseForge"
+        $cfgFilePath = $cfPath
+        try {
+            $cfObj = Get-Content -LiteralPath $cfPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($cfObj.allocatedMemory) { $curMaxGb = [double]$cfObj.allocatedMemory / 1024.0 }
+            if ($cfObj.javaArgsOverride) { $curArgs = [string]$cfObj.javaArgsOverride }
+            $maxStr = if ($null -ne $curMaxGb) { ("{0:N1} GB ({1} MB)" -f $curMaxGb, $cfObj.allocatedMemory) } else { "デフォルト" }
+            $argsStr = if ($curArgs) { $curArgs } else { "(デフォルト G1GC)" }
+            $curDisplay = "メモリ: $maxStr / 引数: $argsStr"
+        } catch {}
+    } elseif ((Test-Path -LiteralPath $prismParentCfg) -or (Test-Path -LiteralPath $prismSelfCfg)) {
+        $launcherType = "prism"
+        $launcherLabel = "Prism Launcher"
+        $cfgFilePath = if (Test-Path -LiteralPath $prismParentCfg) { $prismParentCfg } else { $prismSelfCfg }
+        try {
+            $pLines = [System.IO.File]::ReadAllLines($cfgFilePath, [System.Text.Encoding]::UTF8)
+            $pMax = $null; $pMin = $null; $pArgs = ""
+            foreach ($pl in $pLines) {
+                if ($pl -match '^MaxMemAlloc=(.*)$') { $pMax = $Matches[1].Trim() }
+                elseif ($pl -match '^MinMemAlloc=(.*)$') { $pMin = $Matches[1].Trim() }
+                elseif ($pl -match '^JvmArgs=(.*)$') { $pArgs = $Matches[1].Trim() }
+            }
+            if ($pMax -match '^\d+$') { $curMaxGb = [double]$pMax / 1024.0 }
+            $curArgs = $pArgs
+            $maxStr = if ($null -ne $curMaxGb) { ("{0:N1} GB ({1} MB)" -f $curMaxGb, $pMax) } else { "グローバル設定" }
+            $argsStr = if ($curArgs) { $curArgs } else { "(デフォルト/グローバル)" }
+            $curDisplay = "メモリ: $maxStr / 引数: $argsStr"
+        } catch {}
+    } elseif (Test-Path -LiteralPath $officialLpPath) {
+        $normOfficial = ""
+        try { $normOfficial = [System.IO.Path]::GetFullPath($officialMcDir).TrimEnd('\') } catch { $normOfficial = $officialMcDir.TrimEnd('\') }
+        try {
+            $lpObj = Get-Content -LiteralPath $officialLpPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($lpObj.profiles) {
+                $matchedKey = $null
+                $neoforgeKey = $null
+                foreach ($prop in $lpObj.profiles.PSObject.Properties) {
+                    $pv = $prop.Value
+                    $gd = ""
+                    if ($pv.gameDir) {
+                        try { $gd = [System.IO.Path]::GetFullPath($pv.gameDir).TrimEnd('\') } catch { $gd = ([string]$pv.gameDir).TrimEnd('\') }
+                    }
+                    if ($gd -and $gd.Equals($normInst, [System.StringComparison]::OrdinalIgnoreCase)) {
+                        $matchedKey = $prop.Name
+                        break
+                    }
+                    if ($pv.lastVersionId -and ([string]$pv.lastVersionId -match 'neoforge')) {
+                        if (-not $neoforgeKey) { $neoforgeKey = $prop.Name }
+                    }
+                }
+                if (-not $matchedKey -and $normInst.Equals($normOfficial, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $matchedKey = $neoforgeKey
+                }
+                if ($matchedKey) {
+                    $launcherType = "official"
+                    $launcherLabel = "公式 Minecraft ランチャー"
+                    $cfgFilePath = $officialLpPath
+                    $officialProfileKey = $matchedKey
+                    $targetProf = $lpObj.profiles.PSObject.Properties[$matchedKey].Value
+                    $officialProfileName = if ($targetProf.name) { [string]$targetProf.name } else { $matchedKey }
+                    $curArgs = if ($targetProf.javaArgs) { [string]$targetProf.javaArgs } else { "" }
+                    $curMaxGb = Parse-MemSizeToGb $curArgs "Xmx"
+                    $argsStr = if ($curArgs) { $curArgs } else { "(未設定)" }
+                    $curDisplay = "プロフィール [$officialProfileName] / 引数: $argsStr"
+                }
+            }
+        } catch {}
+    }
+
+    Write-Host ("  検出ランチャー: {0}" -f $launcherLabel) -ForegroundColor Gray
+    Write-Host ("  現在設定: {0}" -f $curDisplay) -ForegroundColor Gray
+    Write-Host ("  推奨方式: {0} (最大 {1} GB / 最小 {2} GB)" -f $recGcName, $recMaxGb, $recMinGb) -ForegroundColor Cyan
+
+    $issues = @(Test-JvmArgsIssues -ArgsText $curArgs -MaxMemGb $curMaxGb -RamGb $ramGb)
+    if ($issues.Count -gt 0) {
+        foreach ($iss in $issues) {
+            Write-Host ("  [要見直し] {0}" -f $iss) -ForegroundColor Yellow
+        }
+    } elseif ($launcherType -ne "other") {
+        Write-Host "  [良好] JVM 引数に大きな問題は見つかりませんでした。" -ForegroundColor Green
+    }
+
+    Write-Host ""
+    Write-Host "  【コピペ用 推奨 JVM 引数】" -ForegroundColor Cyan
+    if ($launcherType -eq "official" -or $launcherType -eq "other") {
+        Write-Host ("    公式ランチャー用 (-Xmx/-Xms 込み):") -ForegroundColor Gray
+        Write-Host ("      {0}" -f $recFullArgs) -ForegroundColor White
+    }
+    if ($launcherType -eq "prism" -or $launcherType -eq "other") {
+        Write-Host ("    Prism / Modrinth 等 (メモリ欄: 最小 {0} MB / 最大 {1} MB):" -f $recMinMb, $recMaxMb) -ForegroundColor Gray
+        Write-Host ("      {0}" -f $recArgsOnly) -ForegroundColor White
+    }
+    if ($launcherType -eq "curseforge") {
+        Write-Host ("    CurseForge (メモリ割り当て: {0} MB / 追加の Java 引数):" -f $recMaxMb) -ForegroundColor Gray
+        Write-Host ("      {0}" -f $recCfArgs) -ForegroundColor White
+    }
+
+    if ($issues.Count -gt 0 -and $launcherType -in @("official", "prism", "curseforge") -and (-not $DryRun)) {
+        $javawRunning = @(Get-Process -Name "javaw" -ErrorAction SilentlyContinue).Count -gt 0
+        if ($javawRunning) {
+            Write-Host ""
+            Write-Host "  [スキップ] Minecraft (javaw) が起動中のため、ランチャー設定の自動書き換えを中止しました。" -ForegroundColor Yellow
+            Write-Host "             ゲームとランチャーを終了してから再実行するか、上記を手動で設定してください。" -ForegroundColor Yellow
+            return
+        }
+        Write-Host ""
+        $ansJvm = Read-Host "  ランチャーのJVM引数を推奨設定に自動適用しますか？ (既存設定は .bak 保存) [y/N]"
+        if ($ansJvm -match '^[Yy]') {
+            $bakPath = "{0}.bak_{1}" -f $cfgFilePath, (Get-Date -Format "yyyyMMdd_HHmmss")
+            Copy-Item -LiteralPath $cfgFilePath -Destination $bakPath -Force
+            try {
+                if ($launcherType -eq "official") {
+                    $lpRaw = [System.IO.File]::ReadAllText($cfgFilePath, [System.Text.Encoding]::UTF8)
+                    $lpObj = $lpRaw | ConvertFrom-Json
+                    $prof = $lpObj.profiles.PSObject.Properties[$officialProfileKey].Value
+                    if ($prof.PSObject.Properties["javaArgs"]) {
+                        $prof.javaArgs = $recFullArgs
+                    } else {
+                        $prof | Add-Member -NotePropertyName "javaArgs" -NotePropertyValue $recFullArgs
+                    }
+                    Write-Utf8NoBom $cfgFilePath ($lpObj | ConvertTo-Json -Depth 20)
+                    Write-Host ("  [完了] 公式ランチャー [{0}] の JVM 引数を更新しました。(バックアップ: {1})" -f $officialProfileName, (Split-Path $bakPath -Leaf)) -ForegroundColor Green
+                } elseif ($launcherType -eq "prism") {
+                    $lines = [System.IO.File]::ReadAllLines($cfgFilePath, [System.Text.Encoding]::UTF8)
+                    $kvTargets = [ordered]@{
+                        "OverrideMemory"   = "true"
+                        "MinMemAlloc"      = "$recMinMb"
+                        "MaxMemAlloc"      = "$recMaxMb"
+                        "OverrideJavaArgs" = "true"
+                        "JvmArgs"          = $recArgsOnly
+                    }
+                    $foundKeys = @{}
+                    $outLines = @()
+                    foreach ($line in $lines) {
+                        $matchedK = $null
+                        foreach ($k in $kvTargets.Keys) {
+                            if ($line -match ("^{0}=" -f [regex]::Escape($k))) {
+                                $matchedK = $k
+                                break
+                            }
+                        }
+                        if ($matchedK) {
+                            $outLines += ("{0}={1}" -f $matchedK, $kvTargets[$matchedK])
+                            $foundKeys[$matchedK] = $true
+                        } else {
+                            $outLines += $line
+                        }
+                    }
+                    foreach ($k in $kvTargets.Keys) {
+                        if (-not $foundKeys.ContainsKey($k)) {
+                            $outLines += ("{0}={1}" -f $k, $kvTargets[$k])
+                        }
+                    }
+                    Write-Utf8NoBom $cfgFilePath ($outLines -join "`n")
+                    Write-Host ("  [完了] Prism Launcher の instance.cfg を更新しました。(バックアップ: {0})" -f (Split-Path $bakPath -Leaf)) -ForegroundColor Green
+                } elseif ($launcherType -eq "curseforge") {
+                    $cfRaw = [System.IO.File]::ReadAllText($cfgFilePath, [System.Text.Encoding]::UTF8)
+                    $cfObj = $cfRaw | ConvertFrom-Json
+                    if ($cfObj.PSObject.Properties["isMemoryOverride"]) { $cfObj.isMemoryOverride = $true } else { $cfObj | Add-Member -NotePropertyName "isMemoryOverride" -NotePropertyValue $true }
+                    if ($cfObj.PSObject.Properties["allocatedMemory"]) { $cfObj.allocatedMemory = $recMaxMb } else { $cfObj | Add-Member -NotePropertyName "allocatedMemory" -NotePropertyValue $recMaxMb }
+                    if ($cfObj.PSObject.Properties["javaArgsOverride"]) { $cfObj.javaArgsOverride = $recCfArgs } else { $cfObj | Add-Member -NotePropertyName "javaArgsOverride" -NotePropertyValue $recCfArgs }
+                    Write-Utf8NoBom $cfgFilePath ($cfObj | ConvertTo-Json -Depth 100)
+                    Write-Host ("  [完了] CurseForge の minecraftinstance.json を更新しました。(バックアップ: {0})" -f (Split-Path $bakPath -Leaf)) -ForegroundColor Green
+                }
+                Write-Host "  ※ランチャーが起動中の場合は、一度再起動してからゲームを起動してください。" -ForegroundColor Gray
+            } catch {
+                Copy-Item -LiteralPath $bakPath -Destination $cfgFilePath -Force
+                Write-Host ("  [失敗] 自動適用に失敗したためバックアップから復元しました: {0}" -f $_.Exception.Message) -ForegroundColor Red
+            }
+        }
+    }
+}
+
+# config 同期後の自動修復・RAM別最適化・JVM診断
+Repair-MythsAndLegendsConfig $InstancePath
+if (-not $SkipOptimize) {
+    $hwInfo = Get-PcHardwareInfo
+    Invoke-ClientPerfOptimization -InstPath $InstancePath -ProfileArg $PerfProfile -HwInfo $hwInfo
+    Invoke-JvmArgsCheck -InstPath $InstancePath -HwInfo $hwInfo
 }
 
 # 最終依存関係チェック（今回の退避フォルダにあれば自動復元）
