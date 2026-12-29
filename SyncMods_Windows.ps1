@@ -1,7 +1,8 @@
 ﻿param(
     [string]$RawBaseUrl = "https://raw.githubusercontent.com/PhenylPropion/PokemonServer-Modpack/season2",
     [string]$InstancePath = "",
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$ExportClientMods
 )
 
 $ErrorActionPreference = "Stop"
@@ -84,7 +85,106 @@ $manifest = Invoke-RestMethod -Uri $ManifestUrl -Headers @{ "User-Agent" = "Poke
 Write-Host ("  サーバー構成: Minecraft {0} / NeoForge {1}" -f $manifest.minecraft_version, $manifest.neoforge_version) -ForegroundColor Green
 Write-Host ("  最終更新日時: {0}" -f $manifest.updated_at) -ForegroundColor Gray
 $cfgCount = if ($manifest.config_bundle) { $manifest.config_bundle.file_count } else { 0 }
-Write-Host ("  対象: MOD {0}個 / ResourcePack {1}個 / Config {2}個" -f $manifest.mods.Count, $manifest.resourcepacks.Count, $cfgCount) -ForegroundColor Gray
+$clientMods = @()
+if ($manifest.client_mods) { $clientMods = @($manifest.client_mods) }
+$desiredMods = @($manifest.mods) + $clientMods
+$cmNote = if ($clientMods.Count -gt 0) { " (うちクライアント専用 $($clientMods.Count)個)" } else { "" }
+Write-Host ("  対象: MOD {0}個{1} / ResourcePack {2}個 / Config {3}個" -f $desiredMods.Count, $cmNote, $manifest.resourcepacks.Count, $cfgCount) -ForegroundColor Gray
+
+if ($ExportClientMods) {
+    Write-Host ""
+    Write-Host "--- クライアント専用MOD書き出しモード ---" -ForegroundColor Cyan
+    $modsDirExp = Join-Path $InstancePath "mods"
+    if (-not (Test-Path -LiteralPath $modsDirExp)) {
+        Write-Host "[エラー] mods フォルダが見つかりません: $modsDirExp" -ForegroundColor Red
+        exit 1
+    }
+    $serverSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($m in $manifest.mods) { [void]$serverSet.Add($m.filename) }
+    $extraJarsExp = @(Get-ChildItem -LiteralPath $modsDirExp -File -Filter "*.jar" | Where-Object { -not $serverSet.Contains($_.Name) })
+    if ($extraJarsExp.Count -eq 0) {
+        Write-Host "サーバー外の追加MODは見つかりませんでした。" -ForegroundColor Yellow
+        exit 0
+    }
+    $hashMapExp = @{}
+    foreach ($jar in $extraJarsExp) {
+        $h = (Get-FileHash -LiteralPath $jar.FullName -Algorithm SHA1).Hash.ToLower()
+        if (-not $hashMapExp.ContainsKey($h)) { $hashMapExp[$h] = @() }
+        $hashMapExp[$h] += $jar
+    }
+    $verByHashExp = $null
+    try {
+        $bodyExp = @{ hashes = @($hashMapExp.Keys); algorithm = "sha1" } | ConvertTo-Json
+        $verByHashExp = Invoke-RestMethod -Method Post -Uri "https://api.modrinth.com/v2/version_files" -ContentType "application/json" -Body $bodyExp -Headers @{ "User-Agent" = "PokemonServer-ClientSync/1.0" }
+    } catch {
+        Write-Host ("[警告] Modrinth照会エラー: {0}" -f $_.Exception.Message) -ForegroundColor Yellow
+    }
+    $cfByNameExp = @{}
+    $cfInstExp = Join-Path $InstancePath "minecraftinstance.json"
+    if (Test-Path -LiteralPath $cfInstExp) {
+        try {
+            $cfObj = Get-Content -LiteralPath $cfInstExp -Raw -Encoding UTF8 | ConvertFrom-Json
+            foreach ($a in @($cfObj.installedAddons)) {
+                $f = $a.installedFile
+                if ($f -and $f.fileName -and $f.downloadUrl) {
+                    $cfByNameExp[$f.fileName.ToLower()] = @{ addon_id = $a.addonID; file_id = $f.id; url = $f.downloadUrl }
+                }
+            }
+        } catch {}
+    }
+    $entriesExp = @()
+    $unresolvedExp = @()
+    foreach ($h in $hashMapExp.Keys) {
+        $ver = if ($verByHashExp -and $verByHashExp.PSObject.Properties[$h]) { $verByHashExp.PSObject.Properties[$h].Value } else { $null }
+        foreach ($jar in $hashMapExp[$h]) {
+            $entry = $null
+            if ($ver -and $ver.files) {
+                $primary = @($ver.files | Where-Object { $_.hashes.sha1 -and $_.hashes.sha1.ToLower() -eq $h }) | Select-Object -First 1
+                if (-not $primary) { $primary = $ver.files | Select-Object -First 1 }
+                if ($primary) {
+                    $entry = [ordered]@{
+                        filename    = $jar.Name
+                        sha1        = $h
+                        size        = $jar.Length
+                        source      = "modrinth"
+                        key         = "mr:$($ver.project_id)"
+                        version     = "$($ver.version_number)"
+                        url         = $primary.url
+                        client_only = $true
+                    }
+                }
+            }
+            if (-not $entry -and $cfByNameExp.ContainsKey($jar.Name.ToLower())) {
+                $cf = $cfByNameExp[$jar.Name.ToLower()]
+                $entry = [ordered]@{
+                    filename    = $jar.Name
+                    sha1        = $h
+                    size        = $jar.Length
+                    source      = "curseforge"
+                    key         = "cf:$($cf.addon_id)"
+                    version     = "$($cf.file_id)"
+                    url         = $cf.url
+                    client_only = $true
+                }
+            }
+            if ($entry) { $entriesExp += $entry } else { $unresolvedExp += $jar.Name }
+        }
+    }
+    $entriesExp = @($entriesExp | Sort-Object { $_.filename.ToLower() })
+    $outFile = Join-Path $PSScriptRoot "client_mods.json"
+    [ordered]@{
+        exported_at       = (Get-Date -Format "yyyy-MM-dd HH:mm:ss")
+        minecraft_version = $manifest.minecraft_version
+        client_mods       = $entriesExp
+    } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $outFile -Encoding UTF8
+    Write-Host ""
+    Write-Host ("[完了] {0} に {1} 個のクライアント専用MODを書き出しました。" -f $outFile, $entriesExp.Count) -ForegroundColor Green
+    Write-Host "  -> このファイルをサーバー側PCの _server_tools\client_mods.json に置いて PublishModpack.command を実行すると、全員へ配布されます。" -ForegroundColor Gray
+    if ($unresolvedExp.Count -gt 0) {
+        Write-Host ("[注意] URL未解決 ({0}個): {1}" -f $unresolvedExp.Count, ($unresolvedExp -join ", ")) -ForegroundColor Yellow
+    }
+    exit 0
+}
 
 # NeoForge バージョン確認 (CurseForge minecraftinstance.json がある場合)
 $cfInstFile = Join-Path $InstancePath "minecraftinstance.json"
@@ -353,7 +453,7 @@ function Sync-FileGroup($entries, $relFolder, $prevMap) {
 
 Write-Host ""
 Write-Host "--- MOD 同期 ---" -ForegroundColor Cyan
-$modsResult = Sync-FileGroup $manifest.mods "mods" $PrevState.mods
+$modsResult = Sync-FileGroup $desiredMods "mods" $PrevState.mods
 $newModsMap = $modsResult.Map
 $allFailed = @($modsResult.Failed)
 
@@ -361,7 +461,7 @@ $allFailed = @($modsResult.Failed)
 $modsDir = Join-Path $InstancePath "mods"
 if (Test-Path -LiteralPath $modsDir) {
     $desiredSet = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    foreach ($m in $manifest.mods) { [void]$desiredSet.Add($m.filename) }
+    foreach ($m in $desiredMods) { [void]$desiredSet.Add($m.filename) }
     $extraJars = @(Get-ChildItem -LiteralPath $modsDir -File -Filter "*.jar" | Where-Object { -not $desiredSet.Contains($_.Name) })
 
     if ($extraJars.Count -gt 0) {

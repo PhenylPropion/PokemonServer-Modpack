@@ -392,12 +392,113 @@ def classify_extra_mods(extra_paths, allowed_patterns):
     return client_ok, server_req, unknown
 
 
+def export_client_mods_json(inst_dir: Path, manifest: dict, out_path: Path) -> None:
+    """Export unmanaged extra mods in inst_dir/mods/ to client_mods.json (URLs resolved via Modrinth/CurseForge)."""
+    mods_dir = inst_dir / "mods"
+    if not mods_dir.is_dir():
+        raise SystemExit(f"[エラー] mods フォルダが見つかりません: {mods_dir}")
+
+    server_names = {e["filename"].lower() for e in manifest.get("mods") or []}
+    extra_jars = sorted(p for p in mods_dir.glob("*.jar") if p.name.lower() not in server_names)
+    if not extra_jars:
+        print("サーバー外の追加MODは見つかりませんでした。")
+        return
+
+    hash_to_paths = {}
+    for p in extra_jars:
+        hash_to_paths.setdefault(sha1_file(p), []).append(p)
+
+    ver_by_hash = {}
+    try:
+        hashes = list(hash_to_paths.keys())
+        for i in range(0, len(hashes), 100):
+            ver_by_hash.update(
+                post_json("https://api.modrinth.com/v2/version_files", {"hashes": hashes[i : i + 100], "algorithm": "sha1"})
+            )
+    except Exception as ex:
+        print(f"[警告] Modrinth照会エラー: {ex}")
+
+    cf_by_name = {}
+    cf_inst = inst_dir / "minecraftinstance.json"
+    if cf_inst.exists():
+        try:
+            data = json.loads(cf_inst.read_text(encoding="utf-8-sig"))
+            for a in data.get("installedAddons") or []:
+                f = a.get("installedFile") or {}
+                fn = f.get("fileName")
+                if fn and f.get("downloadUrl"):
+                    cf_by_name[fn.lower()] = {
+                        "addon_id": a.get("addonID"),
+                        "file_id": f.get("id"),
+                        "url": f["downloadUrl"],
+                    }
+        except Exception:
+            pass
+
+    entries = []
+    unresolved = []
+    for h, paths in hash_to_paths.items():
+        ver = ver_by_hash.get(h)
+        for p in paths:
+            entry = None
+            if ver:
+                files = ver.get("files") or []
+                primary = next((f for f in files if (f.get("hashes") or {}).get("sha1", "").lower() == h), files[0] if files else None)
+                if primary:
+                    entry = {
+                        "filename": p.name,
+                        "sha1": h,
+                        "size": p.stat().st_size,
+                        "source": "modrinth",
+                        "key": f"mr:{ver.get('project_id')}",
+                        "version": ver.get("version_number", ""),
+                        "url": primary["url"],
+                        "client_only": True,
+                    }
+            if not entry and p.name.lower() in cf_by_name:
+                cf = cf_by_name[p.name.lower()]
+                entry = {
+                    "filename": p.name,
+                    "sha1": h,
+                    "size": p.stat().st_size,
+                    "source": "curseforge",
+                    "key": f"cf:{cf.get('addon_id')}",
+                    "version": str(cf.get("file_id", "")),
+                    "url": cf["url"],
+                    "client_only": True,
+                }
+            if entry:
+                entries.append(entry)
+            else:
+                unresolved.append(p.name)
+
+    entries.sort(key=lambda x: x["filename"].lower())
+    out_path.write_text(
+        json.dumps(
+            {
+                "exported_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "minecraft_version": manifest.get("minecraft_version", ""),
+                "client_mods": entries,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"\n[完了] {out_path} に {len(entries)} 個のクライアント専用MODを書き出しました。")
+    print("  -> このファイルをサーバー側PCの _server_tools/client_mods.json に置いて PublishModpack.command を実行すると、全員へ配布されます。")
+    if unresolved:
+        print(f"  [注意] URL未解決 ({len(unresolved)}個): {', '.join(unresolved)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="PokemonServer client modpack sync")
     parser.add_argument("--manifest", help="ローカルまたはURLの pack_manifest.json を指定")
     parser.add_argument("--raw-base-url", default=RAW_BASE_URL, help="GitHub Raw Base URL")
     parser.add_argument("--instance", default="", help="同期先のMinecraftインスタンスフォルダ")
     parser.add_argument("--dry-run", action="store_true", help="実際には変更せず差分だけ確認")
+    parser.add_argument("--export-client-mods", action="store_true", help="このPCの追加MODを client_mods.json に書き出す")
     args = parser.parse_args()
 
     print("========================================================")
@@ -417,10 +518,17 @@ def main():
         local_repo_root = None
 
     inst_dir = pick_instance(args.instance, Path(__file__).resolve().parent)
+    if args.export_client_mods:
+        export_client_mods_json(inst_dir, manifest, Path(__file__).resolve().parent / "client_mods.json")
+        return
+
     cfg_count = (manifest.get("config_bundle") or {}).get("file_count", 0)
+    client_mods = manifest.get("client_mods") or []
+    desired_mods = list(manifest["mods"]) + list(client_mods)
     print(f"\nサーバー構成: Minecraft {manifest['minecraft_version']} / NeoForge {manifest['neoforge_version']}")
     print(f"最終更新: {manifest['updated_at']}")
-    print(f"対象: MOD {len(manifest['mods'])}個 / ResourcePack {len(manifest['resourcepacks'])}個 / Config {cfg_count}個")
+    cm_note = f" (うちクライアント専用 {len(client_mods)}個)" if client_mods else ""
+    print(f"対象: MOD {len(desired_mods)}個{cm_note} / ResourcePack {len(manifest['resourcepacks'])}個 / Config {cfg_count}個")
 
     cf_inst = inst_dir / "minecraftinstance.json"
     if cf_inst.exists():
@@ -439,13 +547,13 @@ def main():
     backup_root = inst_dir / "backup" / ("sync_removed_" + time.strftime("%Y%m%d_%H%M%S"))
 
     print("\n--- MOD 同期 ---")
-    new_mods, failed_mods = sync_group(manifest["mods"], inst_dir, "mods", prev_state.get("mods", {}), backup_root, args.dry_run)
+    new_mods, failed_mods = sync_group(desired_mods, inst_dir, "mods", prev_state.get("mods", {}), backup_root, args.dry_run)
     all_failed = list(failed_mods)
 
     # Check any extra unmanaged .jar files left in mods/ (keep client-only AND their library deps!)
     mods_dir = inst_dir / "mods"
     if mods_dir.is_dir():
-        desired_lower = {e["filename"].lower() for e in manifest["mods"]}
+        desired_lower = {e["filename"].lower() for e in desired_mods}
         all_jars = sorted(mods_dir.glob("*.jar"))
         extra_jars = [p for p in all_jars if p.name.lower() not in desired_lower]
         if extra_jars:

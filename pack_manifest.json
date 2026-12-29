@@ -4,7 +4,7 @@
   "minecraft_version": "1.21.1",
   "mod_loader": "neoforge",
   "neoforge_version": "21.1.269",
-  "updated_at": "2026-12-29 18:03:17 JST",
+  "updated_at": "2026-12-29 18:09:45 JST",
   "client_allowed_patterns": [
     "*sodium*",
     "*embeddium*",
@@ -2154,6 +2154,7 @@
       "url": "https://cdn.modrinth.com/data/2V1Y86sc/versions/vqbkMrnN/zamega-neoforge-1.8.2%2B1.8.2.jar"
     }
   ],
+  "client_mods": [],
   "resourcepacks": [
     {
       "filename": "Cobblemotion v1.6.zip",
