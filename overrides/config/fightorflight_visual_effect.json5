@@ -49,6 +49,24 @@
 		"tachyoncutter",
 		"spacialrend"
 	],
+	// If true, elemental type effects are drawn with vanilla Minecraft particles.
+	"use_vanilla_particle": false,
+	// If true, elemental type effects are drawn with the Cobblemon bedrock particle cobblemon:impact_<type>. Both this and use_vanilla_particle may be enabled at once.
+	"use_cobblemon_particle": true,
+	// Experimental: hold a melee hit until the move's Cobblemon action_effect animation has finished, using a server-side estimate of its length. Only moves with a measurable animation are delayed.
+	"delay_melee_hit_until_animation_end": false,
+	// Experimental: play the move's own Cobblemon action_effect animation on the Pokemon instead of the generic physical/special/status animation. Falls back to the generic one for moves Cobblemon has no timeline for.
+	"play_move_action_effect_animation": false,
+	// If true, the move animation / delayed hit feature applies to wild Pokemon (no player owner, not an alpha). Independent of the alpha entries below.
+	"move_animation_for_wild_pokemon": false,
+	// If true, the feature applies to player-owned Pokemon (party or PC, not an alpha). Independent of the alpha entries below.
+	"move_animation_for_player_pokemon": true,
+	// If true, the feature applies to wild alpha Pokemon. This is checked before the wild entry, so the two never inherit from each other.
+	"move_animation_for_wild_alpha_pokemon": true,
+	// If true, the feature applies to player-owned alpha Pokemon. This is checked before the player-owned entry, so the two never inherit from each other.
+	"move_animation_for_player_alpha_pokemon": false,
+	// Experimental: stand still while a move animation plays. Movement alone does not stop the client from recomputing the pose, so this is cosmetic only; the real guard is client side.
+	"freeze_movement_while_casting": false,
 	// If you want to enable the move indicator?
 	"enable_move_indicator": true,
 	// Set the size of the move indicator

@@ -23,6 +23,18 @@
 		# Range: -1 ~ 4096
 		max_transfers = 64
 
+		[createrailwaysnavigator_server_config.navigation.prioritized_destination]
+			#[in Ticks]
+			#How long a train waits before it checks again for a route. Higher values may reduce server load on large networks, but trains react later. (Default: 40)
+			# Default: 40
+			# Range: 40 ~ 1200
+			search_interval = 40
+			#[in Ticks]
+			#Adds a random delay to the search interval, so that waiting trains do not search for a route in the same tick. This may improve performance. (Default: 2; Disabled: 0)
+			# Default: 2
+			# Range: 0 ~ 40
+			random_search_offset = 2
+
 	[createrailwaysnavigator_server_config.permissions]
 		#Minimum permission level required to edit the global navigator settings. 0 allows everyone to edit these settings, -1 disables editing for everyone (including admins). (Default: 0)
 		# Default: 0
@@ -76,3 +88,9 @@
 		# Default: -1
 		# Range: > -1
 		display_duration_derailed = -1
+
+	[createrailwaysnavigator_server_config.experimental]
+		#Create reports the cost of a discovered path without its length, because the station test that ends the path search receives only the accumulated penalty. A train that can be driven from both ends therefore chooses its direction by 'which way passes fewer stations and signals' instead of by actual travel cost, and may reverse and drive thousands of blocks the wrong way around a loop.
+		#CRN always corrects this for its own Prioritized Destination lookups, no matter what this option says. Turning it on applies the correction to every path search instead, which also covers Create's own 'Travel to Station', 'Fetch Packages' and 'Deliver Packages' instructions.
+		#This only changes which direction a train with conductors at both ends sets off in. It has no effect on single-ended trains or on where a route leads. (Default: OFF)
+		fix_create_path_cost = false

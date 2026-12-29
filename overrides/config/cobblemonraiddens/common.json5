@@ -9,7 +9,7 @@
 			25.0,
 			25.0,
 			20.0,
-			5.0,
+			1.0,
 			1.0
 		]
 	},
@@ -22,7 +22,7 @@
 	// How long in seconds until raid dens reset (Set to -1 for no resets). Default: 7200
 	"reset_time": 7200,
 	// Whether the raid boss and raid tier changes between resets (Options: NONE, LOCK_BOTH, LOCK_TIER, LOCK_TYPE, BUCKET, ALL). Default: ALL
-	"cycle_mode": "ALL",
+	"cycle_mode": "BUCKET",
 	// Whether failed raids count towards the max clears. Default: false
 	"max_clears_include_fails": false,
 	// Whether players can retry failed raids
@@ -30,7 +30,7 @@
 	// Whether the reward Pokemon attributes (IVs/Shiny/etc.) are synced between all players or rolled individually. Default: true
 	"sync_rewards": true,
 	// Whether raid crystals can be broken. Default: true
-	"can_break": true,
+	"can_break": false,
 	// The reward distribution algorithm (Options: random, damage, survivor). Default: random
 	"reward_distribution": "damage",
 	// The maximum number of players in a raid before shared supporting moves are disabled. Default: 4
@@ -48,5 +48,11 @@
 	*/
 	"player_invulnerability": true,
 	// How many times a Wishing Piece can be used on a Raid Crystal before next reset (Set to -1 for no limit). Default: 1
-	"wish_uses": 1
+	"wish_uses": 1,
+	// Whether the Jade/WTHIT preview for Raid Crystals should obscure the Pokemon icon and name (Options: ALWAYS, UNREGISTERED, NEVER). Default: NEVER
+	"obscure": "UNREGISTERED",
+	// Whether Raid Flare's functionality is enabled. May cause incompatibility issues with some mods when used. Default: true
+	"enable_raid_flare": true,
+	// The chunk radius that a raid scanner searches for raid crystals, i.e. 1 chunk = 16 blocks. Default: 50
+	"scanner_radius": 50
 }

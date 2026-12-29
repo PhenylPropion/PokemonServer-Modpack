@@ -1,9 +1,9 @@
 # PokemonServer MOD構成一覧
 
 - **Minecraft**: `1.21.1`
-- **NeoForge**: `21.1.267`
-- **最終更新**: `2026-12-28 16:43:36 JST`
-- **MOD数**: 207 / **ResourcePack数**: 5 / **同期Config数**: 479
+- **NeoForge**: `21.1.269`
+- **最終更新**: `2026-12-29 17:42:22 JST`
+- **MOD数**: 212 / **ResourcePack数**: 5 / **同期Config数**: 491
 
 ## MOD一覧
 | ファイル名 | 配布元 | バージョン |
@@ -12,6 +12,7 @@
 | `AEAdditions-1.21.1-6.0.2.jar` | modrinth | `6.0.2` |
 | `Applied-Mekanistics-1.6.3.jar` | modrinth | `1.6.3` |
 | `Aquaculture-1.21.1-2.7.22.jar` | modrinth | `2.7.22` |
+| `CRTools-MTR-Map-Overlay-1.7.0-MC1.21.1-MTR4.1.0-beta.2-neoforge.jar` | modrinth | `1.7.0` |
 | `CarbonConfig-Neoforge-1.21.1-2.1.0.jar` | modrinth | `2.1.0` |
 | `Clumps-neoforge-1.21.1-19.0.0.1.jar` | modrinth | `19.0.0.1` |
 | `CobbleDollars-neoforge-2.0.0+Beta-6.1+1.21.1.jar` | modrinth | `2.0.0+Beta-6.1` |
@@ -36,6 +37,7 @@
 | `Jade-1.21.1-NeoForge-15.11.0.jar` | modrinth | `15.11.0+neoforge` |
 | `JadeAddons-1.21.1-NeoForge-6.1.2.jar` | modrinth | `6.1.2+neoforge` |
 | `JustEnoughResources-NeoForge-1.21.1-1.6.0.66.jar` | curseforge | `9452611` |
+| `MTR-neoforge-4.1.0-beta.2+1.21.1.jar` | modrinth | `NEOFORGE-4.1.0-beta.2+1.21.1` |
 | `Mekanism-1.21.1-10.7.20.86.jar` | modrinth | `10.7.20.86` |
 | `MekanismAdditions-1.21.1-10.7.20.86.jar` | modrinth | `10.7.20.86` |
 | `MekanismGenerators-1.21.1-10.7.20.86.jar` | modrinth | `10.7.20.86` |
@@ -52,8 +54,6 @@
 | `SimpleTMs-neoforge-2.3.3.jar` | modrinth | `2.3.3` |
 | `Structory_26.2_v1.3.7.jar` | modrinth | `1.3.17` |
 | `TMTCF-NF-1.21.1-2.0.4.jar` | modrinth | `2.0.4` |
-| `Terralith_1.21.1_v2.6.2_Neoforge.jar` | modrinth | `2.6.2` |
-| `Terraphilic v1.2.0.jar` | modrinth | `1.2.0` |
 | `accessories-neoforge-1.1.0-beta.54+1.21.1.jar` | modrinth | `1.1.0-beta.54+1.21.1` |
 | `ae2importexportcard-1.21.1-1.9.1.jar` | modrinth | `1.21.1-1.9.1` |
 | `ae2wtlib-19.6.1.jar` | modrinth | `19.6.1` |
@@ -68,6 +68,7 @@
 | `arseng-2.1.1-beta.jar` | modrinth | `2.1.1-beta` |
 | `artifacts-neoforge-13.2.5.jar` | modrinth | `13.2.5` |
 | `asymmetricbattles-neoforge-1.5.8+1.21.1.jar` | modrinth | `1.5.8+1.21.1` |
+| `athena-neoforge-1.21.1-4.0.6.jar` | modrinth | `4.0.6` |
 | `bagus_lib-1.21.1-13.27.0.jar` | modrinth | `1.21.1-13.27.0` |
 | `balm-neoforge-1.21.1-21.0.68.jar` | modrinth | `21.0.68+neoforge-1.21.1` |
 | `bellsandwhistles-0.4.7-1.21.1.jar` | modrinth | `v0.4.7-1.21.1` |
@@ -82,6 +83,7 @@
 | `cobbledgacha-neoforge-1.21.1-3.0.3.jar` | modrinth | `3.0.3` |
 | `cobblemon-battle-extras-neoforge-1.13.47.jar` | modrinth | `1.13.47` |
 | `cobblemon_battle_tower-neoforge-1.11.24.jar` | modrinth | `1.11.24` |
+| `cobblemon_industries-neoforge-1.5.0.jar` | curseforge | `8350072` |
 | `cobblemon_party_extras-neoforge-1.8.15.jar` | modrinth | `1.8.15` |
 | `cobblemon_quests-reloaded-[1.21.1]-neoforge-2.0.2+1.8.jar` | modrinth | `2.0.2+1.8` |
 | `cobblemon_quick_battle-neoforge-1.3.8.jar` | modrinth | `1.3.8` |
@@ -91,6 +93,7 @@
 | `cobblemonintegrations-neoforge-1.21.1-1.1.8.jar` | modrinth | `1.1.8` |
 | `cobblemonopponents-neoforge-1.8.0.jar` | modrinth | `1.8.0` |
 | `cobblemonraiddens-neoforge-0.14.11+1.21.1.jar` | modrinth | `0.14.11+1.21.1` |
+| `cobblemore_lib-neoforge-1.2.10.jar` | curseforge | `8076328` |
 | `cobblenav-neoforge-2.5.1.jar` | modrinth | `2.5.1` |
 | `comforts-neoforge-9.0.5+1.21.1.jar` | modrinth | `9.0.5+1.21.1` |
 | `connectivity-1.21.1-7.7.jar` | curseforge | `9008904` |
@@ -111,6 +114,7 @@
 | `createrailwaysnavigator-0.10.2-beta+mc1.21.1-neoforge.jar` | modrinth | `0.10.2-beta+1.21.1-neoforge` |
 | `createthreadedtrains-neoforge-1.21.1-1.0.0.jar` | modrinth | `1.21.1-1.0.0` |
 | `createultimine-1.21.1-neoforge-1.4.0.jar` | modrinth | `1.21.1-neoforge-1.4.0` |
+| `cri-neoforge-1.11.1.jar` | modrinth | `1.11.1` |
 | `cupboard-1.21.1-4.4.jar` | curseforge | `10414983` |
 | `curios-neoforge-9.6.1+1.21.1.jar` | modrinth | `9.6.1+1.21.1` |
 | `default_skill_trees-1.1.jar` | modrinth | `1.1` |
@@ -161,6 +165,7 @@
 | `mega_showdown-neoforge-1.4-1.8.4-1.21.1-release.jar` | modrinth | `1.4+1.8.4+1.21.1-release` |
 | `mekanismcurios-1.21.1-1.2.1.jar` | modrinth | `1.2.1` |
 | `mekmm-1.21.1-1.4.3.jar` | modrinth | `1.21.1-1.4.3` |
+| `mezz_config-1.21.1-neoforge-0.7.6-standalone.jar` | modrinth | `0.7.6` |
 | `minecolonies-1.1.1457-1.21.1-snapshot.jar` | curseforge | `10564905` |
 | `modernfix-neoforge-5.29.2+mc1.21.1.jar` | modrinth | `5.29.2+mc1.21.1` |
 | `monolib-neoforge-1.21.1-4.1.2.jar` | modrinth | `neoforge-1.21.1-4.1.2` |
@@ -198,7 +203,6 @@
 | `structurize-1.0.840-1.21.1.jar` | curseforge | `9680037` |
 | `stylecolonies-1.15.68-1.21.1.jar` | curseforge | `9447179` |
 | `supermartijn642corelib-1.1.30-neoforge-mc1.21.jar` | modrinth | `1.1.30-neoforge-mc1.21` |
-| `tectonic-3.0.28-neoforge-21.1.jar` | modrinth | `3.0.28-neoforge-21.1` |
 | `timcore-neoforge-1.8.4-1.38.1.jar` | modrinth | `1.8.4-neoforge-1.38.1` |
 | `titanium-1.21-4.0.57.jar` | modrinth | `1.21-4.0.57` |
 | `tofucraft-1.21.1-12.20.11.0.jar` | modrinth | `1.21.1-12.20.11.0` |
@@ -207,6 +211,7 @@
 | `twilightforest-1.21.1-4.8.3345-universal.jar` | curseforge | `7797302` |
 | `txnilib-2.1.0+1.21.1-neoforge.jar` | modrinth | `2.1.0+1.21.1-neoforge` |
 | `ultimine_cobblemon_harvest-1.0.0.jar` | curseforge | `7064206` |
+| `ultraterraforged-1.0.5+1.21.1-neoforge.jar` | curseforge | `10563818` |
 | `unchained-neoforge-1.8.4-1.7.4.jar` | modrinth | `1.8.4-neoforge-1.7.4` |
 | `waystones-neoforge-1.21.1-21.1.48.jar` | modrinth | `21.1.48+neoforge-1.21.1` |
 | `wild_battle_api-neoforge-1.1.2.jar` | modrinth | `1.1.2` |

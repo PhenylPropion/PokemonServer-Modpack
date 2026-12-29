@@ -3,8 +3,8 @@
   "pack_name": "PokemonServer_TerrainDiffusion",
   "minecraft_version": "1.21.1",
   "mod_loader": "neoforge",
-  "neoforge_version": "21.1.267",
-  "updated_at": "2026-12-28 16:43:36 JST",
+  "neoforge_version": "21.1.269",
+  "updated_at": "2026-12-29 17:42:22 JST",
   "client_allowed_patterns": [
     "*sodium*",
     "*embeddium*",
@@ -72,6 +72,16 @@
       "version": "2.7.22",
       "prefix": "Aquaculture-",
       "url": "https://cdn.modrinth.com/data/Vl1uNAuy/versions/EVDXfAI9/Aquaculture-1.21.1-2.7.22.jar"
+    },
+    {
+      "filename": "CRTools-MTR-Map-Overlay-1.7.0-MC1.21.1-MTR4.1.0-beta.2-neoforge.jar",
+      "sha1": "1d317a6220582b4f5709823f0a1f2bcad96a5028",
+      "size": 610564,
+      "source": "modrinth",
+      "key": "mr:ZU7SzyH7",
+      "version": "1.7.0",
+      "prefix": "CRTools-MTR-Map-Overlay-",
+      "url": "https://cdn.modrinth.com/data/ZU7SzyH7/versions/CJUZeJPM/CRTools-MTR-Map-Overlay-1.7.0-MC1.21.1-MTR4.1.0-beta.2-neoforge.jar"
     },
     {
       "filename": "CarbonConfig-Neoforge-1.21.1-2.1.0.jar",
@@ -314,6 +324,16 @@
       "url": "https://edge.forgecdn.net/files/9452/611/JustEnoughResources-NeoForge-1.21.1-1.6.0.66.jar"
     },
     {
+      "filename": "MTR-neoforge-4.1.0-beta.2+1.21.1.jar",
+      "sha1": "3c25af1f04b5a9178bafa505ffc2fd265525e60d",
+      "size": 110673298,
+      "source": "modrinth",
+      "key": "mr:XKPAmI6u",
+      "version": "NEOFORGE-4.1.0-beta.2+1.21.1",
+      "prefix": "MTR-neoforge-",
+      "url": "https://cdn.modrinth.com/data/XKPAmI6u/versions/9SDO8rYc/MTR-neoforge-4.1.0-beta.2%2B1.21.1.jar"
+    },
+    {
       "filename": "Mekanism-1.21.1-10.7.20.86.jar",
       "sha1": "31b576663b23fd42173eae2bb1a934d928d8adac",
       "size": 12206554,
@@ -474,26 +494,6 @@
       "url": "https://cdn.modrinth.com/data/LSnXhPa7/versions/F9ho6FHG/TMTCF-NF-1.21.1-2.0.4.jar"
     },
     {
-      "filename": "Terralith_1.21.1_v2.6.2_Neoforge.jar",
-      "sha1": "d4a9fe71b841f70edfb4b280f9bf5c58e4a28224",
-      "size": 2814865,
-      "source": "modrinth",
-      "key": "mr:8oi3bsk5",
-      "version": "2.6.2",
-      "prefix": "Terralith-",
-      "url": "https://cdn.modrinth.com/data/8oi3bsk5/versions/IY93YaEe/Terralith_1.21.1_v2.6.2_Neoforge.jar"
-    },
-    {
-      "filename": "Terraphilic v1.2.0.jar",
-      "sha1": "9be06d4c307ac473c8786558e70ccc488ac23720",
-      "size": 284148,
-      "source": "modrinth",
-      "key": "mr:8T4mO5eV",
-      "version": "1.2.0",
-      "prefix": "Terraphilic-",
-      "url": "https://cdn.modrinth.com/data/8T4mO5eV/versions/bdiZl5tW/Terraphilic%20v1.2.0.jar"
-    },
-    {
       "filename": "accessories-neoforge-1.1.0-beta.54+1.21.1.jar",
       "sha1": "0d0b07fa319a9f93c82873f9851ad35e100031f6",
       "size": 1086553,
@@ -632,6 +632,16 @@
       "version": "1.5.8+1.21.1",
       "prefix": "asymmetricbattles-neoforge-",
       "url": "https://cdn.modrinth.com/data/sI88vVWl/versions/2SAtO9Vg/asymmetricbattles-neoforge-1.5.8%2B1.21.1.jar"
+    },
+    {
+      "filename": "athena-neoforge-1.21.1-4.0.6.jar",
+      "sha1": "4bcbdf388bd5e387beca7c627224aac33584b55b",
+      "size": 99944,
+      "source": "modrinth",
+      "key": "mr:b1ZV3DIJ",
+      "version": "4.0.6",
+      "prefix": "athena-neoforge-",
+      "url": "https://cdn.modrinth.com/data/b1ZV3DIJ/versions/dJgL278E/athena-neoforge-1.21.1-4.0.6.jar"
     },
     {
       "filename": "bagus_lib-1.21.1-13.27.0.jar",
@@ -774,6 +784,16 @@
       "url": "https://cdn.modrinth.com/data/v19DG9nW/versions/ZOUIqmra/cobblemon_battle_tower-neoforge-1.11.24.jar"
     },
     {
+      "filename": "cobblemon_industries-neoforge-1.5.0.jar",
+      "sha1": "78f715e905a8d7083ee0a5a495d6d000af9fda77",
+      "size": 115057,
+      "source": "curseforge",
+      "key": "cf:1263211",
+      "version": "8350072",
+      "prefix": "cobblemon_industries-neoforge-",
+      "url": "https://edge.forgecdn.net/files/8350/72/cobblemon_industries-neoforge-1.5.0.jar"
+    },
+    {
       "filename": "cobblemon_party_extras-neoforge-1.8.15.jar",
       "sha1": "8e169784e73bf8cbbb2e858aa4bedded018bcfad",
       "size": 397021,
@@ -862,6 +882,16 @@
       "version": "0.14.11+1.21.1",
       "prefix": "cobblemonraiddens-neoforge-",
       "url": "https://cdn.modrinth.com/data/GebWh45l/versions/4IEMpwW9/cobblemonraiddens-neoforge-0.14.11%2B1.21.1.jar"
+    },
+    {
+      "filename": "cobblemore_lib-neoforge-1.2.10.jar",
+      "sha1": "56ba13ef84c288670cc8de11bc8e63b48901fca7",
+      "size": 699489,
+      "source": "curseforge",
+      "key": "cf:1275153",
+      "version": "8076328",
+      "prefix": "cobblemore_lib-neoforge-",
+      "url": "https://edge.forgecdn.net/files/8076/328/cobblemore_lib-neoforge-1.2.10.jar"
     },
     {
       "filename": "cobblenav-neoforge-2.5.1.jar",
@@ -1062,6 +1092,16 @@
       "version": "1.21.1-neoforge-1.4.0",
       "prefix": "createultimine-",
       "url": "https://cdn.modrinth.com/data/vUE54e5E/versions/wsQ3jCm7/createultimine-1.21.1-neoforge-1.4.0.jar"
+    },
+    {
+      "filename": "cri-neoforge-1.11.1.jar",
+      "sha1": "253456ada4e36c5a303eb487629beba1784d9777",
+      "size": 1183157,
+      "source": "modrinth",
+      "key": "mr:Ou0WNFNa",
+      "version": "1.11.1",
+      "prefix": "cri-neoforge-",
+      "url": "https://cdn.modrinth.com/data/Ou0WNFNa/versions/yDiSDWlj/cri-neoforge-1.11.1.jar"
     },
     {
       "filename": "cupboard-1.21.1-4.4.jar",
@@ -1564,6 +1604,16 @@
       "url": "https://cdn.modrinth.com/data/qDJXZJTz/versions/EmJ97umJ/mekmm-1.21.1-1.4.3.jar"
     },
     {
+      "filename": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+      "sha1": "1253984011719f6b2f34836b68c0fd0bfbba96dd",
+      "size": 347841,
+      "source": "modrinth",
+      "key": "mr:7tEfOcA7",
+      "version": "0.7.6",
+      "prefix": "mezz_config-",
+      "url": "https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar"
+    },
+    {
       "filename": "minecolonies-1.1.1457-1.21.1-snapshot.jar",
       "sha1": "853ce80f90d4bdc63da15f6fa3e3dcbd0def4a39",
       "size": 77988286,
@@ -1934,16 +1984,6 @@
       "url": "https://cdn.modrinth.com/data/rOUBggPv/versions/obGIXpaM/supermartijn642corelib-1.1.30-neoforge-mc1.21.jar"
     },
     {
-      "filename": "tectonic-3.0.28-neoforge-21.1.jar",
-      "sha1": "db15156eec4320c2997c4dd4948119472de01224",
-      "size": 451757,
-      "source": "modrinth",
-      "key": "mr:lWDHr9jE",
-      "version": "3.0.28-neoforge-21.1",
-      "prefix": "tectonic-",
-      "url": "https://cdn.modrinth.com/data/lWDHr9jE/versions/n4iyW7aB/tectonic-3.0.28-neoforge-21.1.jar"
-    },
-    {
       "filename": "timcore-neoforge-1.8.4-1.38.1.jar",
       "sha1": "ffe5dc14bc60b19388b1ada6c8044926038535fe",
       "size": 346217,
@@ -2022,6 +2062,16 @@
       "version": "7064206",
       "prefix": "ultimine_cobblemon_harvest-",
       "url": "https://edge.forgecdn.net/files/7064/206/ultimine_cobblemon_harvest-1.0.0.jar"
+    },
+    {
+      "filename": "ultraterraforged-1.0.5+1.21.1-neoforge.jar",
+      "sha1": "6c06b7a36eff9d014bac3f6f985fdd09b77e4d86",
+      "size": 1884741,
+      "source": "curseforge",
+      "key": "cf:1715379",
+      "version": "10563818",
+      "prefix": "ultraterraforged-",
+      "url": "https://edge.forgecdn.net/files/10563/818/ultraterraforged-1.0.5-1.21.1-neoforge.jar"
     },
     {
       "filename": "unchained-neoforge-1.8.4-1.7.4.jar",
@@ -2158,8 +2208,8 @@
   ],
   "config_bundle": {
     "filename": "config_bundle.zip",
-    "sha1": "8345642faf3e65bcaeb93dea570517b17a391ae6",
-    "size": 718449,
-    "file_count": 479
+    "sha1": "777ca03cb55b077d018d90359e599552b8aa13ae",
+    "size": 745578,
+    "file_count": 491
   }
 }

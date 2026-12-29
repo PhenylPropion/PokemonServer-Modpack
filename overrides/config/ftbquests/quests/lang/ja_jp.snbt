@@ -3,30 +3,24 @@
 	"chapter.01B3E4F38358C990.title": "&bGym Leaders"
 	"chapter.064264E2E6B601C8.title": "&2&nファーマーズデライト（Farmer's Delight）"
 	"chapter.06B50EC8AE2EF0E8.title": "Bounties"
-	"chapter.07210DDF872160BA.title": "Applied Energistics 2"
 	"chapter.075F3D2AD5A434E1.title": "Farmer's Delight"
 	"chapter.090EB229F2B03DBD.title": "コブルモンガイド"
 	"chapter.097EF0E91B7E322D.title": "&6Welcome"
 	"chapter.0A1B2C3D4E5F6789.title": "第0章: はじまり"
-	"chapter.0E21FB2EFB41A583.title": "minecolonies"
 	"chapter.13D3BD9B8A839B2E.title": "Industrial Foregoing"
 	"chapter.1461364963F9F156.title": "第10章: 覚醒者"
 	"chapter.155D060DBBFC518B.title": "目指せポケモンマスター（全種捕獲）"
 	"chapter.15C4B40FF72C40B8.title": "コブルモン入門"
 	"chapter.16087062EF13A207.title": "Icarus wings"
-	"chapter.16F2291ADE5A3FAC.title": "Immersive Engineering"
 	"chapter.1902D73DE2130CCC.title": "&c&n&kO&r&c&n - クエストボード - &kO"
 	"chapter.1A980EBEB8DAE5F9.title": "Mystical Agriculture"
 	"chapter.1B2AAD4F9056ED12.title": "Morning Glory"
 	"chapter.2150C159B1A2D51B.title": "きのみと農業"
 	"chapter.2204879E0B8E4527.title": "Bread Variants"
 	"chapter.2217EC9243F8398A.title": "Totemic"
-	"chapter.23983F4DC524B14B.title": "第6章Mekanism"
-	"chapter.25835D8FD9EA5214.title": "第8章: Applied Energistics 2"
 	"chapter.2643234F957C457D.title": "クッキング（Blockheads）"
 	"chapter.26D72125BDC51F97.title": "Dark Blades"
 	"chapter.28BB64095D9D2096.title": "ポケモンバトル"
-	"chapter.2A1B2C3D4E5F6789.title": "第2章: 魔法の覚醒"
 	"chapter.2A8412A09AC28E79.title": "便利な村人とピグリン"
 	"chapter.2AA65F30AA7F18A6.title": "&bEvolution"
 	"chapter.2BE8EBBC0D9E7812.title": "Getting started (WIP)"
@@ -45,10 +39,8 @@
 	"chapter.4329CF9F846FC1AC.title": "Doggy Talents"
 	"chapter.45AB10DCEC65B8D4.title": "Occultism"
 	"chapter.47A7332B33D1FA8E.title": "Shields"
-	"chapter.4A1B2C3D4E5F6789.title": "第3章: 機械の習熟"
 	"chapter.4A6219064DCCB512.title": "第9章: Apotheosis - エンドゲームの力"
 	"chapter.4AFA63EC4BFC30F2.title": "Wikiと便利リンク"
-	"chapter.4B1B2C3D4E5F6789.title": "第4章: Create"
 	"chapter.4B2D9DD0F02DA469.title": "第1章: ささやかな始まり"
 	"chapter.4B4FAC9ED3AAA8A8.title": "End Remastered"
 	"chapter.4B9AF8472F8D4D78.title": "Runecraft"
@@ -62,7 +54,7 @@
 	"chapter.578F97A494947229.title": "Plushies"
 	"chapter.5CC51ECE0AC11419.title": "&e収納引き出し（Storage Drawers）"
 	"chapter.5FD12FF17945E8FF.title": "Dimensions"
-	"chapter.60859237F6736460.title": "&dウェイストーン"
+	"chapter.60859237F6736460.title": "&dウェイストーン＆3層交通"
 	"chapter.60CAE0E29075DFA6.title": "フレンドリィショップ（ポケマート）"
 	"chapter.6117D92A1EA924B3.title": " &l&#54F486Welcome"
 	"chapter.61B8E90C4E52642A.title": "Dark Mods"
@@ -72,14 +64,11 @@
 	"chapter.664CCEDFD0BFFCCB.title": "ミントとせいかく"
 	"chapter.67B5FBAE426A5054.title": "Forbidden Arcanus"
 	"chapter.690CB958238532A1.title": "Speed Stick"
-	"chapter.6AEDA2F9BEB57759.title": "Ars Nouveau"
 	"chapter.6B0B3DCC84F78A90.title": "Wither's Weapons"
 	"chapter.6D333F3A8F6B3843.title": "特殊な進化"
 	"chapter.6E675F564351FD64.title": "伝説・幻のポケモン"
 	"chapter.70484BDBBC6F5044.title": "メガストーン"
-	"chapter.71FC337C3C1DBF67.title": "Pokédexs"
 	"chapter.75BF7C284F4866C8.title": "回復アイテムと育成"
-	"chapter.7A1B2C3D4E5F6789.title": "第5章: Twilight Forest"
 	"chapter.7BAA00DB4919EFF6.title": "つりざおと釣り"
 	"chapter_group.067BDB20B0B50DEC.title": "&l&#A61FD4C&#A61FD4o&#A61FD4b&#A61FD4b&#A61FD4l&#A61FD4e&#A61FD4m&#A61FD4o&#A61FD4n"
 	"chapter_group.06E963504CC232B9.title": "[\"\",{\"text\":\"Adventure\",\"color\":\"green\",\"bold\":true,\"underlined\":false}]"
@@ -1374,8 +1363,14 @@
 		"ジムリーダー マキシ撃破を達成し、勝利の証と名誉ある報酬を獲得します。"
 	]
 	"quest.1BB521A39DA70986.title": "ジムリーダー マキシ撃破"
-	"quest.1BF79B8091527923.quest_subtitle": "各種ウェイストーンを見つける/クラフトする"
-	"quest.1BF79B8091527923.title": "&6コレクター"
+	"quest.1BF79B8091527923.quest_desc": [
+		"通常 Waystone はレシピ封印＆野良破壊時ドロップ無効のため、探索ギルドショップ（250,000円）で購入して入手します。"
+		""
+		"【重要ルール】5島内への通常 Waystone 設置は禁止です。外周の自然生成大陸や別ディメンション（ネザー・エンド・黄昏の森）の遠征拠点に設置しよう！"
+		"プレイヤー設置分は回収・移設でき、ワープコストも野良より優遇（XP半額＋ワープダスト最大1個）されます。"
+	]
+	"quest.1BF79B8091527923.quest_subtitle": "外周大陸・別ディメンション遠征用（5島内設置禁止）"
+	"quest.1BF79B8091527923.title": "&6外周探検ウェイストーン（任意）"
 	"quest.1C0B17510967A01B.quest_desc": [
 		"ジムリーダー ヒョウタ撃破を達成し、勝利の証と名誉ある報酬を獲得します。"
 	]
@@ -2717,7 +2712,19 @@
 	"quest.3E1A0EB7CC55CB3C.title": "Red Mint Seeds"
 	"quest.3E3CBDF167AA1817.quest_subtitle": "Increases Special Attack"
 	"quest.3E649290BC9738D5.title": "放牧ブロックの準備"
-	"quest.3E8C1F977CFBE06B.title": "&5無限のテレポート"
+	"quest.383D457A792E9C19.quest_desc": [
+		"2枚1組で自宅と最寄りMTR駅・外周拠点と野良Waystoneを『0秒・無料』で1対1直結できるワーププレートを作ろう（探索ギルドショップでも15,000円で購入可）。"
+		""
+		"【距離上限ルール】半径 1,500m 以内のみ接続可能（1,500m 超過は拒否）。長距離の島間移動は MTR 公共交通機関を活用しよう！"
+	]
+	"quest.383D457A792E9C19.quest_subtitle": "ラストワンマイル直結（半径1,500m以内・無料）"
+	"quest.383D457A792E9C19.title": "&bワーププレート直結（1,500m）"
+	"quest.3E8C1F977CFBE06B.quest_desc": [
+		"繰り返し使える携帯テレポート石（クールダウン 600秒＝10分／インベントリボタン 300秒＝5分）。"
+		"外周探検や別ディメンションから首都・探索ギルドの『GLOBAL Waystone』へ帰還する際は XP・ワープダスト完全無料で戻れます！"
+	]
+	"quest.3E8C1F977CFBE06B.quest_subtitle": "携帯テレポート石（CD 10分・GLOBAL帰還無料）"
+	"quest.3E8C1F977CFBE06B.title": "&5無限のテレポート（ワープストーン）"
 	"quest.3EA05348599D0379.quest_desc": [
 		"                  &dEvolutions:"
 		""
@@ -5243,7 +5250,25 @@
 		"持たせたポケモンの進化を防ぎ、性格を100%遺伝させます。"
 	]
 	"quest.6CA0AA4CD9DBB42C.title": "購入: かわらずのいし (性格遺伝)"
-	"quest.6CAB746F2D3ECD3C.title": "&d序盤のテレポート手段"
+	"quest.52F1000000000001.quest_desc": [
+		"緊急帰還に便利な『リターンスクロール』（ショップ 3,000円／クラフト可）と、外周の野良 Waystone へ長距離ワープする際の燃料『ワープダスト』（ショップ 1,500円／クラフト可）を用意しよう！"
+		""
+		"【ワープコスト傾斜】"
+		"・GLOBAL / 島内 Sharestone / Warp Plate(1,500m以内) / スクロール：完全無料"
+		"・プレイヤー設置 Waystone：XP半額＋ワープダスト最大1個"
+		"・外周の野良 Waystone：距離×0.03 XP（上限160）＋ワープダスト×2"
+	]
+	"quest.52F1000000000001.quest_subtitle": "緊急帰宅スクロール＆長距離ワープ燃料"
+	"quest.52F1000000000001.title": "&e探索ギルド・ワープ補給"
+	"quest.6CAB746F2D3ECD3C.quest_desc": [
+		"ロテリオ地方では『MTR 公共交通 × Waystones 3層ハイブリッド交通ルール』を採用しています！"
+		""
+		"①【島内ラストワンマイル】同色同士を繋ぐ公共『Sharestone』（島内の駅⇔ジム・名所が無料・0秒）＆『Warp Plate』（半径1,500m以内を無料・1対1直結）"
+		"②【公共交通機関 (MTR)】首都メトロ・湾岸フェリー・ローカル線・5島幹線（自動ダイヤ運行・Xaero地図で路線オーバーレイ表示）"
+		"③【外周探検＆別ディメンション】通常『Waystone』（5島内設置禁止・首都の探索ギルド GLOBAL Waystone から外周の村・原野へ出撃）"
+	]
+	"quest.6CAB746F2D3ECD3C.quest_subtitle": "3層ハイブリッド交通ルールを確認しよう"
+	"quest.6CAB746F2D3ECD3C.title": "&d3層交通ルール＆ワープスクロール"
 	"quest.6CCFECDF3AAED4FA.quest_desc": [
 		"                  &dEvolutions:"
 		""
@@ -6580,15 +6605,16 @@
 	chapter_group.1111000000000002.title: "【メイン】ジム・エリアゼロ・街づくり"
 	chapter_group.1111000000000003.title: "【MODガイド】工業・魔法・生活・探索"
 	chapter.2FE22516FC51FA43.title: "はじめの1時間ガイド（まずはここから！）"
-	chapter.103C4CCA1A519ED3.title: "柱① 5島常設ジム＆バッジ解放"
+	chapter.103C4CCA1A519ED3.title: "柱① 中央本島8ジム・18聖域・4島DLC"
 	chapter.2CCC900FF852AD77.title: "柱② エリアゼロ（武器×アルファ）"
 	chapter.3331868D38289E02.title: "柱③ 共有タウン・経済・図鑑"
 	reward_table.5200000000000001.title: "メガストーン覚醒セレクト"
 	quest.565F9FD164388C5D.title: "Season 2 へようこそ！"
-	quest.565F9FD164388C5D.quest_subtitle: "自由度そのまま・ロテリオ地方×3本柱で遊ぼう"
+	quest.565F9FD164388C5D.quest_subtitle: "育成・バトル無制限・中央本島集約×4島DLCで遊ぼう"
 	quest.565F9FD164388C5D.quest_desc: [
-		"レベル制限なし・色違い確率 1/8192 据え置きのロテリオ地方へようこそ！"
-		"まずは初期スポーンの桜白樺盆地『高台玄関広場 (1120, 95, 488)』にある Waystone に触れて登録し、大階段を下って下段の中央広場 (1136, 67, 216) へ向かおう！"
+		"育成・経験値・バトル無制限＆色違い確率 1/8192 据え置きのロテリオ地方へようこそ！（※野生捕獲のみジムバッジ連動上限：初期Lv25→バッジ1〜8で35〜100、伝説・色違いは除外）"
+		"まずは初期スポーンの高台駅前広場 (1111, 94, 529) を確認し、大階段や地下メトロで下段の中央広場 (1182, 67, 242) や探索ギルド (1067, 66, 170) の GLOBAL Waystone へ向かおう！"
+		"移動は『MTR公共交通』『島別Sharestone』『Warp Plate(1,500m)』の3層交通が便利です。"
 	]
 	quest.0B2BEFB301C53FE5.title: "最初の2匹を捕まえよう"
 	quest.0B2BEFB301C53FE5.quest_subtitle: "旅の仲間を増やす"
@@ -6596,10 +6622,10 @@
 		"野生のポケモンにボールを投げて、まずは2匹捕まえてみよう！"
 	]
 	quest.0FA9CEA9BCAC0143.title: "トレーナーカードを作る"
-	quest.0FA9CEA9BCAC0143.quest_subtitle: "5島常設ジム攻略のパスポート"
+	quest.0FA9CEA9BCAC0143.quest_subtitle: "中央本島・常設8ジム攻略のパスポート"
 	quest.0FA9CEA9BCAC0143.quest_desc: [
-		"全8ジム＋四天王は5つの島に常設配置されています（ランダム湧き待ち0秒！）。"
-		"トレーナーカードを作って最初の『ニビジム (-592, 80, -1216)』を目指そう！"
+		"本編の全8ジム＋ポケモンリーグ殿堂は中央本島『Graloterion』に集約常設されています（ランダム湧き待ち0秒！）。"
+		"トレーナーカードを作って最初の『ニビジム (-594, 86, -1233)』を目指そう！"
 	]
 	quest.3193BDBDD9AE9B2C.title: "旅の準備＆土地保護（OPAC）"
 	quest.3193BDBDD9AE9B2C.quest_subtitle: "安心して建築＆街づくり"
@@ -6610,12 +6636,12 @@
 		"また、拠点が決まったら『Open Parties and Claims (OPAC)』で土地を保護しておくと安心です（' キーまたは地図メニューからチャンク保護）。"
 	]
 	quest.7426084D4845A456.title: "工業の第一歩（Create）"
-	quest.7426084D4845A456.quest_subtitle: "ボール量産や海上鉄道への入口"
+	quest.7426084D4845A456.quest_subtitle: "ボール量産や貨物鉄道への入口"
 	quest.7426084D4845A456.quest_desc: [
 		"水車を作って回転動力を体験しよう。バッジ2を取ると Create のボール工場スターターがもらえ、ショップよりずっと安くボールや回復薬を量産できます！"
 	]
 	quest.5A7B99225D5E7937.title: "拠点の回復マシン＆肩乗り建築バフ"
-	quest.5A7B99225D5E7937.quest_subtitle: "みんなで育てる6つの施設"
+	quest.5A7B99225D5E7937.quest_subtitle: "みんなで育てる共有タウン施設"
 	quest.5A7B99225D5E7937.quest_desc: [
 		"自分の拠点用にヒーリングマシンをクラフトしよう！報酬でPCとスーパーキズぐすりをプレゼント。"
 		""
@@ -6624,74 +6650,74 @@
 	quest.5F0666933A14A757.title: "はじめの1時間クリア！"
 	quest.5F0666933A14A757.quest_subtitle: "ここから先は完全自由"
 	quest.5F0666933A14A757.quest_desc: [
-		"左メニューの【メイン】から「5島常設ジム」「エリアゼロ」「共有タウン・経済」を好きな順で進めよう！"
-		"工業・魔術の詳細は【任意資料室】にまとめてあります。"
+		"左メニューの【メイン】から「中央本島8ジム・18聖域・4島DLC」「エリアゼロ」「共有タウン・経済」を好きな順で進めよう！"
+		"【MODガイド】の『ウェイストーン＆3層交通』章で MTR と Waystones のルールも要チェック！"
 	]
 	quest.52FB2B27469EFF47.title: "バッジ1：タケシ撃破（固定Lv12〜14）"
-	quest.52FB2B27469EFF47.quest_subtitle: "ニビ山岳タウン・本島北西 (-592, 80, -1216) / 岩"
+	quest.52FB2B27469EFF47.quest_subtitle: "ニビジム・中央本島北西 (-594, 86, -1233) / 岩・捕獲上限35"
 	quest.52FB2B27469EFF47.quest_desc: [
-		"中央本島北西の山岳タウンに独立常設されたニビジム（象徴: かたいいし）に挑戦！"
-		"待ち時間0秒の常設スポナーからいつでも戦えます。"
+		"中央本島『Graloterion』北西の山岳エリアに常設されたニビジム（象徴: かたいいし）に挑戦！"
+		"待ち時間0秒の常設スポナーからいつでも戦えます。撃破で野生捕獲上限Lv35＆レイド助っ人解放！"
 	]
 	quest.27A5BC49942AB5E3.title: "バッジ2：カスミ撃破（固定Lv25〜27）"
-	quest.27A5BC49942AB5E3.quest_subtitle: "ハナダ海岸タウン・本島南東湾 (704, 66, 896) / 水"
+	quest.27A5BC49942AB5E3.quest_subtitle: "ハナダジム・中央本島南東湾 (746, 67, 926) / 水・捕獲上限45"
 	quest.27A5BC49942AB5E3.quest_desc: [
-		"中央本島南東の海に面した海岸桟橋タウンに建つハナダジム（象徴: しんぴのしずく）を撃破！"
-		"報酬で Create ボール自動生産工場のスターターキットが解放されます。"
+		"中央本島『Graloterion』南東の海に面した海岸エリアに建つハナダジム（象徴: しんぴのしずく）を撃破！"
+		"報酬で Create ボール自動生産工場のスターターキットが解放され、野生捕獲上限Lv45になります。"
 	]
 	quest.256B4195D769A02E.title: "バッジ3：マチス撃破 ★メガシンカ解放"
-	quest.256B4195D769A02E.quest_subtitle: "東島北東・クチバ電撃高台 (3968, 100, -576) / 電・Lv32〜34"
+	quest.256B4195D769A02E.quest_subtitle: "クチバジム・中央本島北東 (558, 66, -998) / 電・Lv32〜34・上限55"
 	quest.256B4195D769A02E.quest_desc: [
-		"東の島『Ikalyx』の北東草原にそびえる雷遺跡タワー（象徴: じしゃく）を攻略！"
-		"勝利で『メガリング』と『空の技マシン』を獲得し、メガシンカが解禁されます。"
+		"中央本島『Graloterion』北東のクチバジム（象徴: じしゃく）を攻略！MTR ローカル線でもアクセス可能。"
+		"勝利で『メガリング』『空の技マシン』を獲得し、メガシンカ＆野生捕獲上限Lv55が解禁されます。"
 	]
 	quest.17CFF5EB3DB13189.title: "バッジ4：エリカ撃破（固定Lv43〜44）"
-	quest.17CFF5EB3DB13189.quest_subtitle: "DIVINOS 東大ドーム・タマムシ植物園 (3588, 101, 97) / 草"
+	quest.17CFF5EB3DB13189.quest_subtitle: "タマムシジム・中央本島中央高台 (381, 132, 302) / 草・捕獲上限65"
 	quest.17CFF5EB3DB13189.quest_desc: [
-		"東島『Ikalyx』内陸統合都市 DIVINOS の東大ドームに鎮座する植物園ジム（象徴: きせきのタネ）を撃破！"
-		"中盤の回復・持ち物やエリアゼロ危険地帯の探索へ踏み出そう。"
+		"中央本島『Graloterion』中央東側の緑豊かな高台に鎮座するタマムシジム（象徴: きせきのタネ）を撃破！"
+		"野生捕獲上限Lv65解放！中盤の回復・持ち物やエリアゼロ危険地帯の探索へ踏み出そう。"
 	]
 	quest.6C3940DC2D80D08E.title: "バッジ5：ナツメ撃破（固定Lv57〜59）"
-	quest.6C3940DC2D80D08E.quest_subtitle: "西島メサ頂上・ヤマブキ天空街 (-3720, 163, -768) / 超"
+	quest.6C3940DC2D80D08E.quest_subtitle: "ヤマブキジム・中央本島西 (-1095, 82, -730) / 超・捕獲上限75"
 	quest.6C3940DC2D80D08E.quest_desc: [
-		"西の赤岩メサ工業島『Korefdar』北メサ頂上（標高163m・象徴: まがったスプーン）の天空神殿へ！"
-		"勝利で努力値育成用のパワー系装備一式を獲得できます。"
+		"中央本島『Graloterion』西部に位置するヤマブキジム（象徴: まがったスプーン）に挑戦！"
+		"勝利で努力値育成用のパワー系装備一式＆野生捕獲上限Lv75を獲得できます。"
 	]
 	quest.51C1E089EF6A1DB2.title: "バッジ6：キョウ撃破 ★テラスタル＆Zワザ解放"
-	quest.51C1E089EF6A1DB2.quest_subtitle: "北島大渓谷東・セキチク忍里 (512, 81, -4000) / 毒・Lv67〜68"
+	quest.51C1E089EF6A1DB2.quest_subtitle: "セキチクジム・中央本島西沼 (-1024, 92, 412) / 毒・Lv67〜68・上限85"
 	quest.51C1E089EF6A1DB2.quest_desc: [
-		"北の大渓谷森林島『Woraxstone』東の忍者屋敷ジム（象徴: どくバリ）を撃破！"
-		"テラスタルオーブ＆Zパワーリングを同時に獲得！"
+		"中央本島『Graloterion』南西のセキチクジム（象徴: どくバリ）を撃破！"
+		"テラスタルオーブ＆Zパワーリングを同時獲得し、野生捕獲上限Lv85が解禁されます！"
 	]
 	quest.11D9611F2675387B.title: "バッジ7：カツラ撃破（固定Lv75〜76）"
-	quest.11D9611F2675387B.quest_subtitle: "南島西カルデラ・グレン火山街 (-720, 102, 4720) / 炎"
+	quest.11D9611F2675387B.quest_subtitle: "グレンジム・中央本島南東 (474, 79, 1573) / 炎・捕獲上限95"
 	quest.11D9611F2675387B.quest_desc: [
-		"南の二重カルデラ火山島『Tadoskros』西カルデラの火山鍛冶場（象徴: もくたん）を撃破！"
-		"報酬で貴重品『きんのおうかん』＆『とくせいパッチ』を獲得！"
+		"中央本島『Graloterion』南部のグレンジム（象徴: もくたん）を撃破！"
+		"報酬で貴重品『きんのおうかん』＆『とくせいパッチ』を獲得し、野生捕獲上限Lv95に到達！"
 	]
 	quest.48119D56DC8D5F19.title: "バッジ8：イブキ撃破 ★ダイマックス解放"
-	quest.48119D56DC8D5F19.quest_subtitle: "南島東高台・フスベ竜の里 (768, 102, 4720) / 竜・Lv80〜81"
+	quest.48119D56DC8D5F19.quest_subtitle: "フスベジム・中央本島西部高地 (-1575, 106, -69) / 竜・Lv80〜81・上限100"
 	quest.48119D56DC8D5F19.quest_desc: [
-		"南島『Tadoskros』東カルデラ高台の竜の聖域ジム（象徴: りゅうのウロコ）を撃破！"
-		"ダイマックスバンド＆マスターボールを獲得し、ついに四天王への挑戦権が開きます！"
+		"中央本島『Graloterion』北東高地に構えるフスベジム（象徴: りゅうのウロコ）を撃破！"
+		"ダイマックスバンド＆マスターボール＆捕獲上限Lv100解放！ついにポケモンリーグへの挑戦権が開きます！"
 	]
 	quest.3C3246AD81643BDC.title: "四天王制覇（カンナ・シバ・キクコ・ワタル）"
-	quest.3C3246AD81643BDC.quest_subtitle: "南島南東最高峰・円形要塞 (1546, 150, 5480) / Lv84〜85"
+	quest.3C3246AD81643BDC.quest_subtitle: "中央本島南西・カントーリーグ南門 (-1142, 108, 1430) / Lv84〜85"
 	quest.3C3246AD81643BDC.quest_desc: [
-		"8バッジを集めたら南島南東の孤高高原にそびえるポケモンリーグ大聖堂へ！"
-		"左右4つの聖域に常設された四天王を全員撃破し、最奥の玉座へ進め！"
+		"8バッジを集めたら中央本島南西の海岸丘陵にそびえるポケモンリーグ殿堂へ！"
+		"各階層（Y=135/165/192/220）に常設された四天王4名を全員撃破し、最上階の玉座へ進め！"
 	]
 	quest.0D22E6E6437EE11B.title: "★ チャンピオン撃破＆殿堂入り"
-	quest.0D22E6E6437EE11B.quest_subtitle: "南島リーグ最上階玉座 (1546, 286, 5441) / Lv85"
+	quest.0D22E6E6437EE11B.quest_subtitle: "中央本島リーグ最上階玉座 (-1142, 244, 1390) / Lv85"
 	quest.0D22E6E6437EE11B.quest_desc: [
 		"チャンピオン・テリーを撃破し、Season 2 殿堂入り！"
-		"オムニリング＆マスターボール×2を獲得。共有タウンの殿堂ウォールや『殿堂の星』に挑もう！"
+		"オムニリング＆マスターボール×2を獲得。18聖域レイド・4島DLC・『殿堂の星』に挑もう！"
 	]
-	quest.52B0000000000001.title: "【強敵サイド戦】ロケット団ボス・サカキ"
-	quest.52B0000000000001.quest_subtitle: "西島工業駅南広場 (-3356, 87, 176) / 動的スケーリング"
+	quest.52B0000000000001.title: "【将来DLC・強敵サイド戦】ロケット団ボス・サカキ"
+	quest.52B0000000000001.quest_subtitle: "RCT サイド強敵戦（将来DLC配置予定） / 動的スケーリング"
 	quest.52B0000000000001.quest_desc: [
-		"西島南サバンナに潜むロケット団秘密基地の強敵（rct_dynamic_levels 適用）。"
-		"自分のパーティに合わせてレベルが変動するため、Lv100でも白熱のバトルが楽しめます！"
+		"手持ちパーティに合わせてレベルが変動する『rct_dynamic_levels』適用の強敵サイド戦（ロケット団ボス・サカキ）！"
+		"外海4島（西島 Korefdar 等）の将来DLCコンテンツ追加時に専用拠点へ配置予定。撃破すればLv100環境でも白熱の報酬＆レイド助っ人解放！"
 	]
 	quest.52B0000000000002.title: "【2★縛り】ノーアイテム・ジム制覇"
 	quest.52B0000000000002.quest_subtitle: "バトル中の回復薬＆戦闘用アイテム禁止で勝利"
@@ -6711,6 +6737,24 @@
 		"【殿堂入り後・3★極限やり込み】単一タイプ統一パーティでジムを制覇した証！"
 		"達成したら自己申告でチェックして、特性パッチ・小判コイン×5・ヒトカゲ像・50,000円を受け取ろう。"
 	]
+	quest.52B0000000000005.title: "【18聖域】中央本島 ★6-7 固定レイド＆伝説襲来"
+	quest.52B0000000000005.quest_subtitle: "展望峰・全属性聖域 (135, 304, -598) ほか全18箇所"
+	quest.52B0000000000005.quest_desc: [
+		"中央本島『Graloterion』各地に 18 箇所の常設 ★6〜★7 レイド聖域を配置！（BlueMap『💎 18タイプ固定レイド聖域』で確認可能）"
+		"・標高304m『展望峰の聖域 (135, 304, -598)』のみ【全属性プール】の特別聖域！"
+		"・他17箇所は各タイプ固定プール（★6＝5V確定＆6V 6%、★7A最強エース、★7B準伝/UB/パラドックス直捕獲3%）。"
+		"・★6/★7クリアや週次ビンゴで共有伝説ゲージ（上限40pt）が貯まり、20pt消費でオンライン2人以上時に Discord `/raid_summon` または探索ギルド (1067, 66, 170) の儀式ボタンから★7C大討伐（伝説召喚キー確定ドロップ）を発動可能！"
+	]
+	quest.52B0000000000006.title: "【4島DLC】外海4島（将来DLC・未開拓エリア）案内"
+	quest.52B0000000000006.quest_subtitle: "Ikalyx・Korefdar・Woraxstone・Tadoskros（未開拓の自然4島）"
+	quest.52B0000000000006.quest_desc: [
+		"中央本島『Graloterion』を取り囲む外海4島は、将来の大型DLCアップデートに備えて人工構造物を置かず自然のまま温存された未開拓の探検地です！"
+		"・東島『Ikalyx』(3584, 74, 0)：幻想的な自然地形が広がる東の未開拓島（将来DLC予定）。"
+		"・西島『Korefdar』(-3584, 63, -256)：赤岩メサと大渓谷が広がる西の未開拓島（将来DLC予定）。"
+		"・北島『Woraxstone』(0, 91, -4096)：大渓谷と原生林が広がる北の未開拓島（将来DLC予定）。"
+		"・南島『Tadoskros』(372, 101, 4760)：二重カルデラ火山を擁する南の未開拓島（将来DLC予定）。"
+		"※現在は自由な探索・景観鑑賞・自然採集エリアとして解放されています（本編8ジム・カントーリーグ・18聖域・海上大スタジアム (2009, 63, 622) はすべて中央本島に集約済み！）。"
+	]
 	quest.3A7559AF481873B0.title: "エリアゼロの掟（暴走アルファ＆パラドックス）"
 	quest.3A7559AF481873B0.quest_subtitle: "武器・魔法＋相棒ポケモンで共闘せよ"
 	quest.3A7559AF481873B0.quest_desc: [
@@ -6718,7 +6762,7 @@
 		"また暴走アルファ個体もボールを弾くため、Mekanism武器・Ars魔法＋相棒ポケモンで鎮静化・討伐しよう！"
 	]
 	quest.52A0000000000001.title: "出撃準備：装備と呪文を整える"
-	quest.52A0000000000001.quest_subtitle: "共有タウン南東「探索ギルド」から出撃"
+	quest.52A0000000000001.quest_subtitle: "共有タウン北西「探索ギルド (1067, 66, 170)」から出撃"
 	quest.52A0000000000001.quest_desc: [
 		"暴走アルファやパラドックスはボールが通じず直接襲いかかってきます。"
 		"まずは盾と金リンゴ×4を用意して、Mekanism装備やArs Nouveauの魔法も整えてから挑もう！"
@@ -6761,34 +6805,34 @@
 		"※通常のネザースターでは達成できません。専用レシピ（JEIで「殿堂の星」またはネザースターを検索）で作成してください。"
 	]
 	quest.52E0000000000001.title: "【街づくり①】ポケモンセンター＆殿堂ボード解放"
-	quest.52E0000000000001.quest_subtitle: "共有タウン広場西 (1069, 67, 200)"
+	quest.52E0000000000001.quest_subtitle: "共有タウン広場東 (1211, 67, 266)"
 	quest.52E0000000000001.quest_desc: [
 		"赤のテラコッタ×32＆白色のコンクリート×32を納品して、共有タウンのポケモンセンター＆殿堂展示壁を建設しよう！"
 	]
 	quest.52E0000000000002.title: "【街づくり②】ジム案内所＆Lv50バトルアリーナ解放"
-	quest.52E0000000000002.quest_subtitle: "共有タウン運河東 (1310, 68, 280)"
+	quest.52E0000000000002.quest_subtitle: "共有タウン運河東 (1305, 67, 272) ＋ 海上大スタジアム (2009, 63, 622)"
 	quest.52E0000000000002.quest_desc: [
-		"滑らかなクォーツ×32＆オークの板材×32を納品して、週末レンタル/ドラフト大会に使えるバトルアリーナ＆5島ジム案内所を建設しよう！"
+		"滑らかなクォーツ×32＆オークの板材×32を納品して、週末レンタル/ドラフト大会に使えるバトルコロシアム＆案内所を建設しよう！（東海上の大スタジアム中心: 2007, 71, 459 / 到着 Sharestone: 2009, 63, 622 / 桟橋: 1976, 62, 623）"
 	]
-	quest.52E0000000000003.title: "【街づくり③】Create 中央駅＆宅配ハブ解放"
-	quest.52E0000000000003.quest_subtitle: "南高台中央駅 (1120, 95, 548)"
+	quest.52E0000000000003.title: "【街づくり③】中央駅＆MTR/Create 交通ハブ解放"
+	quest.52E0000000000003.quest_subtitle: "南高台中央駅 baccus_marsh (1120, 95, 596)"
 	quest.52E0000000000003.quest_desc: [
-		"Create線路×32＆安山岩合金×16を納品して、複線プラットフォーム＆Frogport宅配ハブを備えた中央駅を建設しよう！"
+		"Create線路×32＆安山岩合金×16を納品して、MTR公共交通・Create複線プラットフォーム＆Frogport宅配ハブを備えた中央駅を建設しよう！"
 	]
 	quest.52E0000000000004.title: "【街づくり④】市場通り＆ガチャコーナー解放"
-	quest.52E0000000000004.quest_subtitle: "下段中央広場北 (1140, 68, 158)"
+	quest.52E0000000000004.quest_subtitle: "下段中央広場北 (1170, 68, 213 / 1195, 67, 213)"
 	quest.52E0000000000004.quest_desc: [
-		"トウヒの板材×32＆樽×8を納品して、テーブルクロス屋台×4とガチャマシンが並ぶ商店街を建設しよう！"
+		"トウヒの板材×32＆樽×8を納品して、東西2列の露店市場・テーブルクロス屋台とガチャマシンが並ぶ商店街を建設しよう！"
 	]
 	quest.52E0000000000005.title: "【街づくり⑤】ポケモン研究所＆共有ブースト解放"
-	quest.52E0000000000005.quest_subtitle: "下段中央広場東 (1206, 68, 222)"
+	quest.52E0000000000005.quest_subtitle: "下段中央広場西 (1132, 67, 218)"
 	quest.52E0000000000005.quest_desc: [
-		"ガラス×32＆鉄ブロック×4を納品して、化石復元設備＆共有ブーストビーコンを備えた研究所を建設しよう！"
+		"ガラス×32＆鉄ブロック×4を納品して、化石復元設備＆共有ブーストビーコンを備えたオーキド研究所を建設しよう！"
 	]
-	quest.52E0000000000006.title: "【街づくり⑥】探索ギルド（出撃基地）解放"
-	quest.52E0000000000006.quest_subtitle: "下段中央広場北西 (1066, 68, 138)"
+	quest.52E0000000000006.title: "【街づくり⑥】探索ギルド（GLOBAL Waystone＆伝説儀式）解放"
+	quest.52E0000000000006.quest_subtitle: "下段中央広場北西 (1067, 66, 170)"
 	quest.52E0000000000006.quest_desc: [
-		"深層岩レンガ×32＆ダイヤ×2を納品して、黄昏の森ポータル池とエリアゼロ攻略拠点となる探索ギルドを建設しよう！"
+		"深層岩レンガ×32＆ダイヤ×2を納品して、外周出撃の GLOBAL Waystone・伝説レイド召喚儀式ボタン・エリアゼロ攻略本部となる探索ギルドを建設しよう！"
 	]
 	quest.33B6E3D22673918F.title: "鉄道網を開通させよう（Create 6）"
 	quest.33B6E3D22673918F.quest_subtitle: "分散した島・街・ジムを結ぶ"
@@ -6903,25 +6947,25 @@
 	reward_table.03A7630F614E3557.title: "レア報酬"
 
 	quest.52E0000000000301.title: "施設⑥：街角カフェ＆料理処 (Rank2)"
-	quest.52E0000000000301.quest_subtitle: "高台駅前広場・西ウイング (1064, 95, 522)"
+	quest.52E0000000000301.quest_subtitle: "高台駅前広場・西ウイング北 (1055, 94, 510)"
 	quest.52E0000000000302.title: "施設⑦：鍛冶・エリアゼロ装備工房 (Rank2)"
-	quest.52E0000000000302.quest_subtitle: "高台駅前広場・東ウイング (1170, 95, 522)"
+	quest.52E0000000000302.quest_subtitle: "高台駅前広場・西ウイング南 (1055, 94, 537)"
 	quest.52E0000000000303.title: "施設⑨：地下メトロ連絡線開通 (Rank3)"
-	quest.52E0000000000303.quest_subtitle: "南高台玄関駅 ⇔ 下段中央広場直結"
+	quest.52E0000000000303.quest_subtitle: "南高台駅 (1140, 94, 544) ⇔ 下段中央広場直結"
 	quest.52E0000000000304.title: "施設⑩：桜並木の大運河＆港 (Rank4)"
-	quest.52E0000000000304.quest_subtitle: "桜並木ラグーン大桟橋 (1238, 65, 304)"
+	quest.52E0000000000304.quest_subtitle: "大運河港フェリー桟橋 (1238, 64, 304)"
 	quest.52E0000000000305.title: "★最終王都モニュメント：大天文台 (Rank5)"
-	quest.52E0000000000305.quest_subtitle: "南西高台テラス頂上 (1056, 95, 668)"
+	quest.52E0000000000305.quest_subtitle: "高台駅前・北展望テラス (1133, 94, 479)"
 	quest.52E0000000000306.title: "個別LvUP：ポケセン Lv2「殿堂＆バッジ翼」"
-	quest.52E0000000000306.quest_subtitle: "既存内装を壊さず拡張＆報酬枠強化"
+	quest.52E0000000000306.quest_subtitle: "既存内装を壊さず拡張＆報酬枠強化 (1211, 67, 266)"
 	quest.52E0000000000307.title: "個別LvUP：市場通り Lv2「露店＆ガチャ増設」"
 	quest.52E0000000000307.quest_subtitle: "多様な商店街＆プレイヤー店枠拡張"
 	quest.52E0000000000308.title: "個別LvUP：市場通り Lv3「本館落成」"
-	quest.52E0000000000308.quest_subtitle: "Compact Workshop & Shop（1棟限定本館）"
+	quest.52E0000000000308.quest_subtitle: "市場本館 (1132, 67, 170)（1棟限定フラッグシップ）"
 	quest.52E0000000000309.title: "個別LvUP：研究所 Lv2「化石復元＆図書研究翼」"
-	quest.52E0000000000309.quest_subtitle: "研究所の化石復元設備＆エンチャント書庫を拡張 (1195, 68, 206)"
+	quest.52E0000000000309.quest_subtitle: "研究所の化石復元設備＆エンチャント書庫を拡張 (1132, 67, 218)"
 	quest.52E000000000030A.title: "個別LvUP：探索ギルド Lv2「エリアゼロ本部」"
-	quest.52E000000000030A.quest_subtitle: "危険地帯遠征＆共有支援機能強化"
+	quest.52E000000000030A.quest_subtitle: "危険地帯遠征＆共有支援機能強化 (1067, 66, 170)"
 	task.52E0000000000331.title: "資材納品（街発展ポイント＋進行）"
 	reward.52E0000000000311.title: "施設建設・LvUP実行"
 	reward.52E0000000000321.title: "CobbleDollars 報酬"

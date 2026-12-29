@@ -1520,5 +1520,26 @@
         "price": "35000"
       }
     ]
+  },
+  {
+    "name": "探索ギルド・ワープ補給",
+    "offers": [
+      {
+        "item": "waystones:warp_dust",
+        "price": "1500"
+      },
+      {
+        "item": "waystones:return_scroll",
+        "price": "3000"
+      },
+      {
+        "item": "waystones:warp_plate",
+        "price": "15000"
+      },
+      {
+        "item": "waystones:waystone",
+        "price": "250000"
+      }
+    ]
   }
 ]

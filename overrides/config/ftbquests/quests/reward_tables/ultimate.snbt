@@ -5,7 +5,7 @@
 	order_index: 14
 	rewards: [
 		{
-			id: "1B30CD548E089BA1"
+			id: "55CDC222197A0006"
 			item: {
 				count: 1
 				id: "cobblemon:master_ball"
@@ -41,7 +41,7 @@
 		{ id: "55CDC222197A0005", item: { count: 1, id: "artifacts:cloud_in_a_bottle" } }
 		{
 			count: 2
-			id: "7B28A0C9DF41B5E0"
+			id: "55CDC222197A0007"
 			item: {
 				count: 1
 				id: "cobblemon:relic_coin_sack"
@@ -50,7 +50,7 @@
 		}
 		{
 			count: 10
-			id: "4A0091CFB38D8217"
+			id: "55CDC222197A0008"
 			item: {
 				count: 1
 				id: "cobblemon:rare_candy"
@@ -59,7 +59,7 @@
 		}
 		{
 			count: 8
-			id: "3E59B28A0C4B821A"
+			id: "55CDC222197A0009"
 			item: {
 				count: 1
 				id: "cobblemon:exp_candy_xl"
@@ -68,7 +68,7 @@
 		}
 		{
 			count: 4
-			id: "6C10B4D581A9EF28"
+			id: "55CDC222197A000A"
 			item: {
 				count: 1
 				id: "minecraft:netherite_ingot"
@@ -77,7 +77,7 @@
 		}
 		{
 			count: 2
-			id: "10FB47CA82903E51"
+			id: "55CDC222197A000B"
 			item: {
 				count: 1
 				id: "minecraft:nether_star"

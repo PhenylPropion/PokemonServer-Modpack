@@ -49,6 +49,20 @@
 					silent: true
 					type: "command"
 				}
+				{
+					command: "/tag @p add badge_1"
+					id: "6A01000000000001"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_brock"
+					id: "6A02000000000001"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [{
 				advancement: "rctmod:trainers/defeat_leader_brock"
@@ -99,6 +113,20 @@
 					silent: true
 					type: "command"
 				}
+				{
+					command: "/tag @p add badge_2"
+					id: "6A01000000000002"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_misty"
+					id: "6A02000000000002"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [{
 				advancement: "rctmod:trainers/defeat_leader_misty"
@@ -135,6 +163,20 @@
 				{
 					command: "/cobbledollars give @p 20000"
 					id: "19D846C0874C0C64"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/tag @p add badge_3"
+					id: "6A01000000000003"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_lt_surge"
+					id: "6A02000000000003"
 					permission_level: 2
 					silent: true
 					type: "command"
@@ -177,6 +219,20 @@
 				{
 					command: "/cobbledollars give @p 25000"
 					id: "61358CCF18109ECA"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/tag @p add badge_4"
+					id: "6A01000000000004"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_erika"
+					id: "6A02000000000004"
 					permission_level: 2
 					silent: true
 					type: "command"
@@ -229,6 +285,20 @@
 					silent: true
 					type: "command"
 				}
+				{
+					command: "/tag @p add badge_5"
+					id: "6A01000000000005"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_sabrina"
+					id: "6A02000000000005"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [{
 				advancement: "rctmod:trainers/defeat_leader_sabrina"
@@ -265,6 +335,20 @@
 				{
 					command: "/cobbledollars give @p 40000"
 					id: "02A4B20A2468C536"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/tag @p add badge_6"
+					id: "6A01000000000006"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_koga"
+					id: "6A02000000000006"
 					permission_level: 2
 					silent: true
 					type: "command"
@@ -310,6 +394,20 @@
 					silent: true
 					type: "command"
 				}
+				{
+					command: "/tag @p add badge_7"
+					id: "6A01000000000007"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_blaine"
+					id: "6A02000000000007"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			tasks: [{
 				advancement: "rctmod:trainers/defeat_leader_blaine"
@@ -346,6 +444,20 @@
 				{
 					command: "/cobbledollars give @p 75000"
 					id: "71EAC11FA10E9E92"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/tag @p add badge_8"
+					id: "6A01000000000008"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_clair"
+					id: "6A02000000000008"
 					permission_level: 2
 					silent: true
 					type: "command"
@@ -435,6 +547,13 @@
 					silent: true
 					type: "command"
 				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_terry"
+					id: "6A02000000000009"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
 			]
 			shape: "gear"
 			tasks: [{
@@ -472,6 +591,13 @@
 				{
 					command: "/cobbledollars give @p 60000"
 					id: "52B0000000000103"
+					permission_level: 2
+					silent: true
+					type: "command"
+				}
+				{
+					command: "/crd npc unlock @p season2_core:gym_giovanni"
+					id: "6A0200000000000A"
 					permission_level: 2
 					silent: true
 					type: "command"
@@ -616,6 +742,52 @@
 				type: "checkmark"
 			}]
 			x: 16.0d
+			y: 2.0d
+		}
+		{
+			icon: {
+				id: "minecraft:amethyst_cluster"
+			}
+			id: "52B0000000000005"
+			optional: true
+			rewards: [{
+				count: 4
+				id: "52B000000000010E"
+				item: {
+					count: 1
+					id: "cobblemon:ultra_ball"
+				}
+				type: "item"
+			}]
+			shape: "hexagon"
+			tasks: [{
+				id: "52B0000000000205"
+				type: "checkmark"
+			}]
+			x: 2.0d
+			y: 2.0d
+		}
+		{
+			icon: {
+				id: "minecraft:compass"
+			}
+			id: "52B0000000000006"
+			optional: true
+			rewards: [{
+				count: 2
+				id: "52B000000000010F"
+				item: {
+					count: 1
+					id: "waystones:return_scroll"
+				}
+				type: "item"
+			}]
+			shape: "hexagon"
+			tasks: [{
+				id: "52B0000000000206"
+				type: "checkmark"
+			}]
+			x: 5.0d
 			y: 2.0d
 		}
 	]

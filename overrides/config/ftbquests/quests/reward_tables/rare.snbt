@@ -15,7 +15,7 @@
 		}
 		{
 			count: 2
-			id: "5D1A20C8B500E719"
+			id: "03A7630F614E0003"
 			item: {
 				count: 1
 				id: "cobblemon:relic_coin_pouch"
@@ -24,7 +24,7 @@
 		}
 		{
 			count: 4
-			id: "7E290B5AC8140B8F"
+			id: "03A7630F614E0004"
 			item: {
 				count: 1
 				id: "cobblemon:exp_candy_l"
@@ -33,7 +33,7 @@
 		}
 		{
 			count: 2
-			id: "278FA509BC8124EE"
+			id: "03A7630F614E0005"
 			item: {
 				count: 1
 				id: "cobblemon:rare_candy"
@@ -42,7 +42,7 @@
 		}
 		{
 			count: 12
-			id: "67FA90CB238D4811"
+			id: "03A7630F614E0006"
 			item: {
 				count: 1
 				id: "cobblemon:ultra_ball"
@@ -51,7 +51,7 @@
 		}
 		{
 			count: 6
-			id: "1984FB0DE91C5532"
+			id: "03A7630F614E0007"
 			item: {
 				count: 1
 				id: "minecraft:diamond"
@@ -59,7 +59,7 @@
 			weight: 10.0f
 		}
 		{
-			id: "7E4A81CD09FB428A"
+			id: "03A7630F614E0008"
 			item: {
 				count: 1
 				id: "minecraft:netherite_ingot"

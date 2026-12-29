@@ -105,21 +105,21 @@
 		# Default: 0.1
 		# Range: 0.0 ~ 1.7976931348623157E308
 		claimingAnchorBonusPerPartyMember = 0.1
-		#How much the party's claim limit should be increased when a player's party has at least another member and
+		#How much the party's claim limit should be increased when a player's party has at least "memberCountForPartyOwnerBonus" members and
 		#"partyOwnedClaims" is enabled. This bonus is added on top of "claimBonusPerPartyMember". The main use for this
-		#is to prevent players from claiming until they have started a party with another player ("maxPlayerClaims" should be 0).
+		#is to prevent players from claiming until they have started a party ("maxPlayerClaims" should be 0).
 		# Default: 0
 		# Range: > 0
 		claimBonusForPartyOwner = 0
-		#How much the party's forceload limit should be increased when a player's party has at least another member and
+		#How much the party's forceload limit should be increased when a player's party has at least "memberCountForPartyOwnerBonus" members and
 		#"partyOwnedClaims" is enabled. This bonus is added on top of "forceloadBonusPerPartyMember". The main use for this
-		#is to prevent players from forceloading until they have started a party with another player ("maxPlayerClaimForceloads" should be 0).
+		#is to prevent players from forceloading until they have started a party ("maxPlayerClaimForceloads" should be 0).
 		# Default: 0
 		# Range: > 0
 		forceloadBonusForPartyOwner = 0
-		#How much the party's claiming anchor limit should be increased when a player's party has at least another member and
+		#How much the party's claiming anchor limit should be increased when a player's party has at least "memberCountForPartyOwnerBonus" members and
 		#"partyOwnedClaims" is enabled. This bonus is added on top of "claimingAnchorBonusPerPartyMember". The main use for this
-		#is to prevent players from claiming until they have started a party with another player ("maxPlayerClaimingAnchors" should be 0).
+		#is to prevent players from claiming until they have started a party ("maxPlayerClaimingAnchors" should be 0).
 		# Default: 0
 		# Range: > 0
 		claimingAnchorBonusForPartyOwner = 0
@@ -242,6 +242,10 @@
 		claimsSynchronization = "ALL"
 		#Whether to display "welcome" messages when a player enters a claim or wilderness. Not recommended to turn off unless you have another mod handling this.
 		claimWelcomeMessages = true
+		#The minimum of members a party must have to receive the party owner bonuses for the claim, forceloading and claiming anchor limits.
+		# Default: 2
+		# Range: > 1
+		memberCountForPartyOwnerBonus = 2
 
 		[serverConfig.claims.protection]
 			#The type of the list defined in "friendlyChunkProtectedEntityList". ONLY - include only the listed entities. ALL_BUT - include all but the listed entities.
@@ -277,7 +281,7 @@
 			#Prefix "anything$" is the same as no prefix but allows interaction with any item held in the hand. Please make sure that no item does anything bad when used at a block with such an exception.
 			#Add the same block/tag multiple times to use multiple prefixes. Supports patterns with special characters *, (, ) and |, where * matches anything, ( ) are used for grouping and | means OR.
 			#For example ["minecraft:lever", "minecraft:*_button", "break$minecraft:*_button", "break$minecraft:(*_|)sand"]
-			forcedBlockProtectionExceptionList = ["minecraft:crafting_table"]
+			forcedBlockProtectionExceptionList = ["minecraft:crafting_table", "cobblemon:healing_machine", "cobblemon:pc", "waystones:waystone", "waystones:*_waystone", "waystones:*_sharestone", "waystones:*_portstone", "waystones:warp_plate", "create:*_table_cloth", "cobbledgacha:gacha_machine*", "mtr:ticket_barrier_*", "mtr:ticket_machine", "mtr:ticket_processor*"]
 			#Custom groups of blocks that a player/claim config should be able to make protection exceptions for. Each group can consist of multiple blocks and block tags.
 			#A group without a prefix creates a player config option for the right-click interaction with the group blocks. The format for a block group is <group ID>{<blocks/tags/wildcards separated by ,>}.
 			#The group ID should consist of at most 32 characters that are letters A-Z, numbers 0-9 or the - and _ characters, e.g. "ePiC-DIRT35{minecraft:dirt, minecraft:grass_block, minecraft:(oak|spruce)_*}".

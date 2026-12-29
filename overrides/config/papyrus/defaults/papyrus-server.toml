@@ -1,0 +1,9 @@
+# The defaults Papyrus last wrote 'papyrus-server.toml' with.
+# Used to tell values left at their default from changed ones; don't edit this file.
+
+watchFiles = true
+
+[remoteEditing]
+    enabled = true
+
+    opLevel = 2

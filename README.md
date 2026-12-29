@@ -4,9 +4,9 @@
 ※MOD本体（`.jar`）はこのリポジトリに含まず、Modrinth / CurseForge の公式CDNから自動ダウンロードします。
 
 - **Minecraft**: `1.21.1`
-- **NeoForge**: `21.1.267`
+- **NeoForge**: `21.1.269`
 - **対象ブランチ**: `season2`
-- **最終更新**: `2026-12-28 16:43:36 JST`
+- **最終更新**: `2026-12-29 17:42:22 JST`
 - **現在のMOD一覧**: [MODLIST.md](./MODLIST.md)
 
 ## 使い方（Windows）

@@ -1,0 +1,98 @@
+#Trains whose pantograph touches a live overhead wire
+[electricTrains]
+	#Top speed of electric trains, in blocks per second. Coal-powered Create trains do 40.
+	# Default: 50.0
+	# Range: 0.0 ~ 1000.0
+	electricTrainTopSpeed = 50.0
+	#Top speed of electric trains in a turn, in blocks per second. Coal-powered Create trains do 20.
+	# Default: 24.0
+	# Range: 0.0 ~ 1000.0
+	electricTrainTurningTopSpeed = 24.0
+	#Acceleration of electric trains, in blocks per second squared. Coal-powered Create trains do 3.
+	# Default: 4.0
+	# Range: 0.0 ~ 100.0
+	electricTrainAcceleration = 4.0
+	#How fast, in RPM, a catenary generator turns to give full voltage. Slower ones give less, and electric
+	#trains go slower and accelerate less to match: half the RPM, half the speed.
+	# Default: 256.0
+	# Range: 1.0 ~ 256.0
+	electricFullVoltageSpeed = 256.0
+	#Stress, in stress units, an electric train puts on the generators feeding its wire while it accelerates.
+	#The generators of one stretch of wire share it.
+	# Default: 1024.0
+	# Range: 0.0 ~ 1000000.0
+	electricTrainLoadAccelerating = 1024.0
+	#Stress, in stress units, an electric train puts on the generators feeding its wire while it keeps its speed.
+	# Default: 256.0
+	# Range: 0.0 ~ 1000000.0
+	electricTrainLoadCruising = 256.0
+
+#Energy (FE), as used by mods like Create Crafts & Additions
+[energy]
+	#Energy a catenary generator or connector can store.
+	# Default: 100000
+	# Range: > 1
+	catenaryEnergyCapacity = 100000
+	#Most energy per tick a catenary generator or connector takes in or gives out.
+	# Default: 8192
+	# Range: > 1
+	catenaryEnergyTransfer = 8192
+	#Energy per tick a turning catenary generator makes for each RPM, for other mods to take out.
+	#At 256 RPM the default makes 1024 per tick.
+	# Default: 4.0
+	# Range: 0.0 ~ 1000.0
+	generatorEnergyPerRpm = 4.0
+	#When the wire runs on energy instead of rotation, the energy per tick trains use for each stress unit
+	#of load they would put on a generator. Energy gives full voltage while it lasts.
+	# Default: 1.0
+	# Range: 0.0 ~ 1000.0
+	energyPerStressUnit = 1.0
+	#Most energy per tick a pantograph on a Sable train, like one of Loconautics, takes from a live wire
+	#and gives to the blocks next to it, such as an electric motor. It puts a load on the wire's generators
+	#of this much divided by 'energyPerStressUnit'.
+	# Default: 2048
+	# Range: > 0
+	pantographEnergyOutput = 2048
+
+#Train accumulators: batteries a train carries, to drive where there is no wire
+[accumulator]
+	#Energy (FE) one train accumulator stores.
+	# Default: 250000
+	# Range: > 1
+	accumulatorCapacity = 250000
+	#Most energy per tick a placed accumulator takes in or gives out through its sides.
+	# Default: 4096
+	# Range: > 1
+	accumulatorTransfer = 4096
+	#Energy per tick each accumulator on a train charges with under a live wire. Charging loads the wire
+	#like a train does, by 'energyPerStressUnit'.
+	# Default: 256
+	# Range: > 0
+	accumulatorChargeRate = 256
+	#Most accumulator stacks that count on one train; more add nothing. A stack counts whole, however tall.
+	# Default: 8
+	# Range: 1 ~ 1024
+	maxAccumulatorsPerTrain = 8
+	#Top speed, in blocks per second, of a train running on its accumulators.
+	# Default: 30.0
+	# Range: 0.0 ~ 1000.0
+	batteryTrainTopSpeed = 30.0
+	#Top speed in turns, in blocks per second, of a train running on its accumulators.
+	# Default: 15.0
+	# Range: 0.0 ~ 1000.0
+	batteryTrainTurningTopSpeed = 15.0
+	#Acceleration, in blocks per second per second, of a train running on its accumulators.
+	# Default: 2.5
+	# Range: 0.0 ~ 1000.0
+	batteryTrainAcceleration = 2.5
+	#How much harder driving is on accumulators than on the wire: a train on its accumulators uses this
+	#many times the energy its load would take from an energy-fed wire.
+	# Default: 4.0
+	# Range: 0.0 ~ 1000.0
+	batteryDrainMultiplier = 4.0
+	#Share of the energy it took to reach a speed that coasting down from it puts back in the accumulators.
+	#Only rolling out counts: holding the brake (driving against the direction of travel) uses friction brakes
+	#and gives nothing back.
+	# Default: 0.4
+	# Range: 0.0 ~ 1.0
+	regenerativeBraking = 0.4

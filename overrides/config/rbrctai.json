@@ -1,0 +1,9 @@
+{
+  "universal": true,
+  "rctTrainers": true,
+  "cobblemonTrainers": true,
+  "wildPokemon": false,
+  "canTera": true,
+  "canDynamax": true,
+  "canGmax": true
+}

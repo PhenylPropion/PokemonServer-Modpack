@@ -45,25 +45,56 @@
 				type: "item"
 			}]
 			shape: "diamond"
-			tasks: [
+			tasks: [{
+				id: "6848601C68697FC3"
+				item: { count: 1, id: "waystones:waystone" }
+				type: "item"
+			}]
+			x: 0.0d
+			y: 2.0d
+		}
+		{
+			dependencies: ["6CAB746F2D3ECD3C"]
+			icon: {
+				id: "waystones:return_scroll"
+			}
+			id: "52F1000000000001"
+			rewards: [
 				{
-					id: "6848601C68697FC3"
-					item: { count: 1, id: "waystones:waystone" }
+					count: 2
+					id: "52F1000000000101"
+					item: {
+						count: 1
+						id: "waystones:return_scroll"
+					}
 					type: "item"
 				}
 				{
-					id: "68EEB4559FD5CE8A"
-					item: { count: 1, id: "waystones:mossy_waystone" }
-					type: "item"
-				}
-				{
-					id: "6AA53E30F5C42198"
-					item: { count: 1, id: "waystones:sandy_waystone" }
+					count: 8
+					id: "52F1000000000102"
+					item: {
+						count: 1
+						id: "waystones:warp_dust"
+					}
 					type: "item"
 				}
 			]
-			x: 0.0d
-			y: 2.0d
+			shape: "square"
+			tasks: [
+				{
+					id: "52F1000000000201"
+					item: { count: 1, id: "waystones:return_scroll" }
+					type: "item"
+				}
+				{
+					count: 4L
+					id: "52F1000000000202"
+					item: { count: 1, id: "waystones:warp_dust" }
+					type: "item"
+				}
+			]
+			x: 2.0d
+			y: 0.0d
 		}
 		{
 			dependencies: ["3E8C1F977CFBE06B"]
