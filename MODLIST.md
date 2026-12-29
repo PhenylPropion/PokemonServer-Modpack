@@ -2,8 +2,8 @@
 
 - **Minecraft**: `1.21.1`
 - **NeoForge**: `21.1.269`
-- **最終更新**: `2026-12-29 18:09:45 JST`
-- **MOD数**: 212 (クライアント専用配布: 0) / **ResourcePack数**: 5 / **同期Config数**: 493
+- **最終更新**: `2026-12-29 18:26:24 JST`
+- **MOD数**: 212 (クライアント専用配布: 49) / **ResourcePack数**: 5 / **同期Config数**: 493
 
 ## MOD一覧
 | ファイル名 | 配布元 | バージョン |
@@ -220,6 +220,59 @@
 | `xaeroworldmap-neoforge-1.21.1-1.47.0.jar` | modrinth | `neoforge-1.21.1-1.47.0` |
 | `yuushya-1.21.0-neoforge-2.3.0.jar` | modrinth | `2.3.0` |
 | `zamega-neoforge-1.8.2+1.8.2.jar` | modrinth | `1.8.2+1.8.2` |
+
+## クライアント専用MOD一覧（配布枠）
+| ファイル名 | 配布元 | バージョン |
+| :--- | :--- | :--- |
+| `ae2ct-1.21.1-1.1.1.jar` | curseforge | `7182163` |
+| `ae2jeiintegration-1.2.1.jar` | curseforge | `7727898` |
+| `AmbientEnvironment-neoforge-1.21.1-18.0.0.2.jar` | modrinth | `18.0.0.2` |
+| `AmbientSounds_NEOFORGE_v6.4.1_mc1.21.1.jar` | modrinth | `6.4.1` |
+| `BetterF3-11.0.3-NeoForge-1.21.1.jar` | modrinth | `11.0.3` |
+| `BetterThirdPerson-neoforge-1.9.0.jar` | modrinth | `1.9.0` |
+| `bookshelf-neoforge-1.21.1-21.1.81.jar` | modrinth | `21.1.81` |
+| `catchindicator-neoforge-3.2.jar` | modrinth | `3.2` |
+| `catchrate-display-neoforge-2.12.11.jar` | modrinth | `2.12.11+neoforge` |
+| `chat_heads-0.15.9-neoforge-1.21.jar` | modrinth | `0.15.9` |
+| `CobbleFurnies-neoforge-1.2.jar` | modrinth | `1.2` |
+| `cobblemore_lib-neoforge-1.3.0-1.21.1.jar` | curseforge | `9955720` |
+| `context_item_models-neoforge-1.0.1-1.21.1.jar` | curseforge | `9951837` |
+| `Controlling-neoforge-1.21.1-19.0.7.jar` | modrinth | `19.0.7` |
+| `CreativeCore_NEOFORGE_v2.13.59_mc1.21.1.jar` | modrinth | `2.13.59` |
+| `defaultoptions-neoforge-1.21.1-21.1.8.jar` | modrinth | `21.1.8+neoforge-1.21.1` |
+| `enchdesc-neoforge-1.21.1-21.1.11.jar` | modrinth | `21.1.11` |
+| `entityculling-neoforge-1.12.3-mc1.21.1.jar` | modrinth | `1.12.3` |
+| `fallingleaves-1.21.1-2.6.0.jar` | modrinth | `1.21.1-2.6.0` |
+| `fast-ip-ping-v1.0.13-mc1.21.1-neoforge.jar` | modrinth | `v1.0.13-mc1.21.1-neoforge` |
+| `ForgeConfigAPIPort-v21.1.6-1.21.1-NeoForge.jar` | modrinth | `v21.1.6-1.21.1-NeoForge` |
+| `gpumemleakfix-1.21-1.8.jar` | curseforge | `5513549` |
+| `Iceberg-1.21.1-neoforge-1.3.3.jar` | modrinth | `1.3.3` |
+| `ImmediatelyFast-NeoForge-1.6.16-1.21.1.jar` | modrinth | `1.6.16+1.21.1-neoforge` |
+| `InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar` | modrinth | `neoforge-1.21.1-2.2.5` |
+| `iris-neoforge-1.8.14-beta.1+mc1.21.1.jar` | modrinth | `1.8.14-beta.1+1.21.1-neoforge` |
+| `jeimultiblocks-1.21.1-1.0.7.jar` | curseforge | `10536894` |
+| `justenoughbreeding-neoforge-1.21.1-3.3.1.jar` | modrinth | `3.3.1` |
+| `JustEnoughMekanismMultiblocks-1.21.1-7.23.jar` | curseforge | `9068212` |
+| `LegendaryTooltips-1.21.1-neoforge-1.5.5.jar` | modrinth | `1.5.5` |
+| `libIPN-neoforge-1.21.1-6.6.3.jar` | modrinth | `neoforge-1.21.1-6.6.3` |
+| `melody_neoforge_1.0.10_MC_1.21.jar` | modrinth | `1.0.10-1.21-neoforge` |
+| `MoreCobblemonTweaks-neoforge-1.3.6.jar` | modrinth | `1.3.6-neoforge` |
+| `MouseTweaks-neoforge-mc1.21-2.26.1.jar` | modrinth | `1.21-2.26.1-neoforge` |
+| `Neat-1.21-47-NEOFORGE.jar` | modrinth | `1.21.1-47-neoforge` |
+| `notenoughanimations-neoforge-1.12.8-mc1.21.1.jar` | modrinth | `1.12.8` |
+| `os-cobblemon-library-neoforge-1.7.1.jar` | modrinth | `1.7.1` |
+| `prickle-neoforge-1.21.1-21.1.11.jar` | modrinth | `21.1.11` |
+| `Prism-1.21.1-neoforge-1.0.11.jar` | modrinth | `1.0.11` |
+| `resourcefulconfig-neoforge-1.21-3.0.11.jar` | modrinth | `3.0.11` |
+| `Searchables-neoforge-1.21.1-1.0.2.jar` | modrinth | `1.0.2` |
+| `simple_music_control-neoforge-1.5.8-1.21.1.jar` | modrinth | `1.5.8+1.21.1` |
+| `SimplyTooltips-neoforge-0.1.5.jar` | modrinth | `0.1.5` |
+| `sodium-extra-neoforge-0.9.7-mc1.21.1.jar` | modrinth | `mc1.21.1-0.9.7+neoforge` |
+| `sodium-neoforge-0.8.15-mc1.21.1.jar` | modrinth | `mc1.21.1-0.8.15-neoforge` |
+| `sound-physics-remastered-neoforge-1.21.1-1.5.5.jar` | modrinth | `neoforge-1.21.1-1.5.5` |
+| `StorageOrganizer-neoforge-1.21.1-2.2.0.jar` | modrinth | `2.2.0+1.21.1` |
+| `towntalk-1.2.0.jar` | curseforge | `5653504` |
+| `yeetusexperimentus-neoforge-87.0.0.jar` | modrinth | `87.0.0` |
 
 ## ResourcePack一覧
 | ファイル名 | 配布元 | バージョン |
