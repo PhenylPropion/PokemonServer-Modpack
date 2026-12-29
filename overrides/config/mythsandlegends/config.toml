@@ -1,96 +1,114 @@
-# Myths and Legends - server rules
-# Omitted values use defaults. Edit safely with /mal settings.
-# Cooldowns: world/data/mal_cooldowns.dat
-# Transformations: datapack data/<namespace>/mal_transformations/*.json
+# Myths and Legends - Server Configuration
+# Single config file aligned with /mal settings. Omitted options use defaults.
+# World datapacks (auto-exported once): <world>/datapacks/mythsandlegends_{spawns,transformations,species,loot}/
+# Manage or reset packs anytime with '/mal datapack status' or '/mal datapack regenerate <pack|all> confirm'.
+# Loot rules: edit ingame via /mal loot or /mal settings -> Item Loot, or edit <world>/datapacks/mythsandlegends_loot/.
+# Cooldowns/Vouchers: <world>/data/mythsandlegends_cooldowns.dat (or optional [database] MySQL).
+# Optional rank perks: add [[voucher_policies]] entries (permission-driven, e.g. LuckPerms).
 
-# 0 none; 1 legacy; 2 force only; 3 always; 4 explicit consume flags
-item_consumption_mode = 1
+[spawning]
 enable_force_spawning = true
-enable_vouchers = false
-# Seconds. 0 disables time limits. With vouchers: cooldown starts after the allowed uses.
+
+[item_consumption]
+# 0 none; 1 standard; 2 force only; 3 always; 4 explicit consume flags
+item_consumption_mode = 1
+
+[cooldowns]
+# Seconds. 0 disables time limits.
 force_spawn_item_cooldown = 20
 global_item_cooldown = false
+
+[vouchers]
+enable_vouchers = false
 force_spawning_vouchers = 1
 global_item_vouchers = false
+
+[loot]
+# Chest chances & item rarities (formerly common_chest_chances / rare_chest_chances) moved to <world>/datapacks/mythsandlegends_loot/.
+# Edit ingame with /mal loot or /mal settings -> Item Loot, or edit common_chests.json / rare_chests.json directly.
+enable_loot_injection = true
 ULTRA_RARE_ITEMS = ["mythsandlegends:aurora_ticket","mythsandlegends:azure_flute","mythsandlegends:eon_ticket","mythsandlegends:gs_ball","mythsandlegends:liberty_pass","mythsandlegends:member_card","mythsandlegends:oaks_letter","mythsandlegends:old_sea_map","mythsandlegends:dr_fujis_diary","mythsandlegends:mystery_box","mythsandlegends:reveal_glass","mythsandlegends:dna_splicer","mythsandlegends:lunar_feather","mythsandlegends:magma_stone","mythsandlegends:diancies_crown","mythsandlegends:genesect_drive","mythsandlegends:hoopa_ring","mythsandlegends:meloetta_headset","mythsandlegends:necro_prism","mythsandlegends:prison_bottle","mythsandlegends:sacred_sword","mythsandlegends:type_null_mask","mythsandlegends:antique_pokeball","mythsandlegends:marshadow_hood","mythsandlegends:scroll_of_water","mythsandlegends:soul_heart","mythsandlegends:zarudes_cape","mythsandlegends:zeraoras_thunderclaw","mythsandlegends:ancient_tablet","mythsandlegends:mythical_pecha_berry","mythsandlegends:scroll_of_darkness","mythsandlegends:cavern_shield","mythsandlegends:binding_mochi","mythsandlegends:clear_bell","mythsandlegends:steam_valve","mythsandlegends:zygarde_cube"]
+
+[compatibility]
+inventory_check_backpacks = true
+
+[pokemon_mechanics]
 form_changes = true
 
+# Legacy loot chances (run '/mal loot migrate' to move into datapack)
 [common_chest_chances]
-"minecraft:chests/village/village_weaponsmith" = 0.04
-"minecraft:chests/ruined_portal" = 0.05
-"minecraft:chests/shipwreck_supply" = 0.07
-"minecraft:gameplay/hero_of_the_village/fisherman_gift" = 0.04
-"minecraft:chests/village/village_fletcher" = 0.04
-"minecraft:chests/village/village_desert_house" = 0.04
-"minecraft:gameplay/hero_of_the_village/farmer_gift" = 0.04
+"minecraft:chests/jungle_temple" = 0.06
 "minecraft:chests/village/village_cartographer" = 0.04
+"minecraft:archaeology/ocean_ruin_warm" = 0.05
+"minecraft:chests/village/village_fisher" = 0.04
+"minecraft:chests/village/village_mason" = 0.04
+"minecraft:chests/village/village_weaponsmith" = 0.04
+"minecraft:chests/village/village_armorer" = 0.04
 "minecraft:chests/simple_dungeon" = 0.08
-"minecraft:chests/pillager_outpost" = 0.07
-"minecraft:chests/village/village_savanna_house" = 0.04
-"minecraft:gameplay/hero_of_the_village/butcher_gift" = 0.04
-"minecraft:archaeology/desert_well" = 0.04
 "minecraft:chests/village/village_plains_house" = 0.04
 "minecraft:chests/village/village_taiga_house" = 0.04
+"minecraft:chests/village/village_toolsmith" = 0.04
 "minecraft:chests/shipwreck_map" = 0.07
-"minecraft:chests/underwater_ruin_big" = 0.06
-"minecraft:archaeology/ocean_ruin_warm" = 0.05
-"minecraft:chests/nether_bridge" = 0.08
-"minecraft:chests/village/village_shepherd" = 0.04
+"minecraft:chests/desert_pyramid" = 0.07
+"minecraft:chests/igloo_chest" = 0.05
+"minecraft:chests/village/village_savanna_house" = 0.04
+"minecraft:gameplay/hero_of_the_village/farmer_gift" = 0.04
 "minecraft:archaeology/ocean_ruin_cold" = 0.05
 "minecraft:chests/underwater_ruin_small" = 0.05
-"minecraft:chests/igloo_chest" = 0.05
-"minecraft:gameplay/hero_of_the_village/shepherd_gift" = 0.04
-"minecraft:chests/village/village_armorer" = 0.04
-"minecraft:chests/village/village_mason" = 0.04
-"minecraft:chests/village/village_snowy_house" = 0.04
-"minecraft:chests/buried_treasure" = 0.1
-"minecraft:chests/abandoned_mineshaft" = 0.06
-"minecraft:chests/village/village_fisher" = 0.04
-"minecraft:chests/village/village_butcher" = 0.04
-"minecraft:gameplay/cat_morning_gift" = 0.04
-"minecraft:chests/village/village_tannery" = 0.04
-"minecraft:chests/shipwreck_treasure" = 0.08
-"minecraft:chests/village/village_toolsmith" = 0.04
 "minecraft:chests/village/village_temple" = 0.04
-"minecraft:chests/jungle_temple" = 0.06
-"minecraft:chests/desert_pyramid" = 0.07
+"minecraft:gameplay/hero_of_the_village/butcher_gift" = 0.04
+"minecraft:chests/shipwreck_supply" = 0.07
+"minecraft:gameplay/hero_of_the_village/shepherd_gift" = 0.04
+"minecraft:chests/village/village_snowy_house" = 0.04
+"minecraft:archaeology/desert_well" = 0.04
+"minecraft:chests/village/village_tannery" = 0.04
+"minecraft:chests/village/village_shepherd" = 0.04
+"minecraft:chests/village/village_desert_house" = 0.04
+"minecraft:chests/shipwreck_treasure" = 0.08
+"minecraft:chests/underwater_ruin_big" = 0.06
+"minecraft:chests/buried_treasure" = 0.1
+"minecraft:gameplay/hero_of_the_village/fisherman_gift" = 0.04
+"minecraft:chests/nether_bridge" = 0.08
+"minecraft:chests/pillager_outpost" = 0.07
+"minecraft:chests/abandoned_mineshaft" = 0.06
+"minecraft:gameplay/cat_morning_gift" = 0.04
+"minecraft:chests/village/village_fletcher" = 0.04
+"minecraft:chests/village/village_butcher" = 0.04
+"minecraft:chests/ruined_portal" = 0.05
 
+# Legacy loot chances (run '/mal loot migrate' to move into datapack)
 [rare_chest_chances]
-"minecraft:chests/bastion_treasure" = 0.18
-"minecraft:archaeology/desert_pyramid" = 0.12
-"minecraft:chests/trial_chambers/reward_ominous_rare" = 0.22
-"minecraft:chests/stronghold_corridor" = 0.1
-"minecraft:chests/bastion_other" = 0.13
-"cobblemon:white_gilded_chest" = 0.16
-"cobblemon:pink_gilded_chest" = 0.16
-"minecraft:chests/ancient_city_ice_box" = 0.22
-"minecraft:gameplay/hero_of_the_village/fletcher_gift" = 0.06
-"cobblemon:green_gilded_chest" = 0.16
-"minecraft:archaeology/trail_ruins_rare" = 0.18
-"minecraft:chests/stronghold_library" = 0.12
-"minecraft:pots/trial_chambers/corridor" = 0.1
-"minecraft:gameplay/hero_of_the_village/toolsmith_gift" = 0.06
-"cobblemon:yellow_gilded_chest" = 0.16
-"minecraft:chests/woodland_mansion" = 0.18
-"minecraft:gameplay/hero_of_the_village/cartographer_gift" = 0.06
-"minecraft:archaeology/trail_ruins_common" = 0.15
-"minecraft:gameplay/hero_of_the_village/mason_gift" = 0.06
-"minecraft:gameplay/hero_of_the_village/weaponsmith_gift" = 0.06
-"cobblemon:blue_gilded_chest" = 0.16
-"minecraft:chests/bastion_hoglin_stable" = 0.14
-"cobblemon:gilded_chest" = 0.16
-"minecraft:chests/ancient_city" = 0.25
-"minecraft:gameplay/hero_of_the_village/armorer_gift" = 0.06
-"minecraft:zygarde_core_min_count" = 1.0
 "minecraft:chests/stronghold_crossing" = 0.1
-"minecraft:zygarde_core_max_count" = 3.0
-"minecraft:chests/end_city_treasure" = 0.2
-"minecraft:zygarde_cell_max_count" = 16.0
+"minecraft:chests/woodland_mansion" = 0.18
+"minecraft:archaeology/desert_pyramid" = 0.12
+"minecraft:archaeology/trail_ruins_common" = 0.15
+"minecraft:chests/bastion_hoglin_stable" = 0.14
 "cobblemon:black_gilded_chest" = 0.16
-"minecraft:chests/bastion_bridge" = 0.15
-"minecraft:gameplay/hero_of_the_village/cleric_gift" = 0.06
-"minecraft:gameplay/hero_of_the_village/leatherworker_gift" = 0.06
-"minecraft:zygarde_cell_min_count" = 1.0
-"minecraft:chests/trial_chambers/reward_rare" = 0.2
 "minecraft:gameplay/hero_of_the_village/librarian_gift" = 0.06
+"minecraft:gameplay/hero_of_the_village/armorer_gift" = 0.06
+"minecraft:chests/end_city_treasure" = 0.2
+"minecraft:chests/ancient_city_ice_box" = 0.22
+"minecraft:chests/bastion_treasure" = 0.18
+"minecraft:gameplay/hero_of_the_village/leatherworker_gift" = 0.06
+"cobblemon:white_gilded_chest" = 0.16
+"minecraft:archaeology/trail_ruins_rare" = 0.18
+"cobblemon:gilded_chest" = 0.16
+"minecraft:chests/bastion_bridge" = 0.15
+"minecraft:gameplay/hero_of_the_village/mason_gift" = 0.06
+"cobblemon:green_gilded_chest" = 0.16
+"cobblemon:pink_gilded_chest" = 0.16
+"minecraft:gameplay/hero_of_the_village/toolsmith_gift" = 0.06
+"cobblemon:blue_gilded_chest" = 0.16
+"minecraft:gameplay/hero_of_the_village/cleric_gift" = 0.06
+"minecraft:chests/trial_chambers/reward_ominous_rare" = 0.22
+"minecraft:chests/bastion_other" = 0.13
+"minecraft:chests/stronghold_corridor" = 0.1
+"cobblemon:yellow_gilded_chest" = 0.16
+"minecraft:chests/stronghold_library" = 0.12
+"minecraft:chests/ancient_city" = 0.25
+"minecraft:pots/trial_chambers/corridor" = 0.1
+"minecraft:gameplay/hero_of_the_village/cartographer_gift" = 0.06
+"minecraft:chests/trial_chambers/reward_rare" = 0.2
+"minecraft:gameplay/hero_of_the_village/fletcher_gift" = 0.06
+"minecraft:gameplay/hero_of_the_village/weaponsmith_gift" = 0.06
 

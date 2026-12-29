@@ -4,7 +4,7 @@
   "minecraft_version": "1.21.1",
   "mod_loader": "neoforge",
   "neoforge_version": "21.1.269",
-  "updated_at": "2026-12-29 17:50:06 JST",
+  "updated_at": "2026-12-29 17:57:36 JST",
   "client_allowed_patterns": [
     "*sodium*",
     "*embeddium*",
@@ -2208,8 +2208,8 @@
   ],
   "config_bundle": {
     "filename": "config_bundle.zip",
-    "sha1": "777ca03cb55b077d018d90359e599552b8aa13ae",
-    "size": 745578,
-    "file_count": 491
+    "sha1": "afdfac7df17189c41e12fb6558e5ef4a17416192",
+    "size": 746461,
+    "file_count": 493
   }
 }
